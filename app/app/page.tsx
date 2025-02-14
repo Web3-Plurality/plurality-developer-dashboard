@@ -71,7 +71,7 @@ export default function AddProjectPage() {
     setIsLoading(true)
 
     const clientId = localStorage.getItem("clientId");
-    const url = "https://app.plurality.local:443/crm/client-app/"
+    const url = `${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app/`
     const stytchToken = localStorage.getItem("stytchToken");
 
 

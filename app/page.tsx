@@ -17,6 +17,7 @@ export default function AuthPage() {
   const [email, setEmail] = useState("")
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [isLoading, setIsLoading] = useState(true) // Added loading state
+  const [stytchToken, setStytchToken] = useState<string | null>(null);
   const router = useRouter()
 
   // if token is already have then redirect to dashboard
@@ -30,6 +31,9 @@ export default function AuthPage() {
 
   },[])
 
+  useEffect(() => {
+    setStytchToken(localStorage.getItem("stytchToken"));
+  }, []);
 
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {}
@@ -55,7 +59,7 @@ export default function AuthPage() {
     if (validateForm()) {
       setIsLoading(true) // Set loading to true
 
-      const url = "https://app.plurality.local:443/crm/client/login"
+      const url = `${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client/login`
       try {
         
         const response = await axios.post(url, { email })
@@ -80,12 +84,12 @@ export default function AuthPage() {
     }
   }
 
-  if (!localStorage.getItem("stytchToken") && isLoading) {
+  if (!stytchToken && isLoading) {
     return (
       <div className="flex justify-center items-center h-screen">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
-    )
+    );
   }
 
   return (

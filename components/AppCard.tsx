@@ -44,9 +44,7 @@ export default function AppCard({ app, onEdit }: { app: ClientApp, onEdit: () =>
 
   const rotateSecret = async (clientAppId: string) => {
     try {
-
-
-      const url = `https://app.plurality.local:443/crm/client-app/rotate-secret/${clientAppId}`
+      const url = `${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app/rotate-secret/${clientAppId}`
       const stytchToken = localStorage.getItem("stytchToken");
       setIsLoading(true);
       const response = await axios.put(url, {}, {

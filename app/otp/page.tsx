@@ -30,7 +30,7 @@ export default function OTPPage() {
     const projectName = localStorage.getItem("projectName")
     const emailId = localStorage.getItem("emailId")
 
-    const url = "https://app.plurality.local:443/crm/client/authenticate"
+    const url = `${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client/authenticate`
 
     try {
       const response = await axios.post(url, {
@@ -42,10 +42,16 @@ export default function OTPPage() {
 
       if (response?.data?.success) {
         console.log("response otp", response)
-        localStorage.setItem("clientId", response.data.client.id)
-        localStorage.setItem("stytchToken", response.data.stytchToken);
-        router.push("/dashboard")
-      } else {
+        if(!response?.data?.client.projectName && !response?.data?.client.projectWebsite) {
+          setError("The account not found, please sign up first.")
+        }
+        else{
+          localStorage.setItem("clientId", response.data.client.id)
+          localStorage.setItem("stytchToken", response.data.stytchToken);
+          router.push("/dashboard")
+        }       
+      } 
+      else {
         setError("Authentication failed. Please try again.")
       }
     } catch (error) {

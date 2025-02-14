@@ -33,7 +33,7 @@ export default function DashboardPage() {
 
 
   const getClientApps = async () => {
-    const url = "https://app.plurality.local:443/crm/client"
+    const url = `${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client`
     const clientId = localStorage.getItem("clientId")
     const stytchToken = localStorage.getItem("stytchToken");
 
