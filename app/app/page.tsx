@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { Suspense, useEffect, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -13,7 +13,7 @@ import NextImage from "next/image"
 import { Plus, X } from "lucide-react"
 import { useAppStore } from "../store/useAppStore"
 
-export default function AddProjectPage() {
+function AddProjectPage() {
 
   const [logo, setLogo] = useState<File | null>(null)
   const [logoFile, setLogoFile] = useState<string | ''>("")
@@ -46,25 +46,7 @@ export default function AddProjectPage() {
       console.log("appp", JSON.parse(app?.domains)[0])
     }
   }, [])
-  // const platforms = [
-  //   { platform: "Instagram", authentication: false },
-  //   { platform: "Meta", authentication: false },
-  //   { platform: "Twitter", authentication: true },
-  //   { platform: "TikTok", authentication: true },
-  //   { platform: "Roblox", authentication: true },
-  //   { platform: "Snapchat", authentication: true },
-  // ];
 
-  // const selectedPlatforms = watch("selectedPlatforms");
-
-  // const toggleSelection = (platform: string) => {
-  //   setValue(
-  //     "selectedPlatforms",
-  //     selectedPlatforms.includes(platform)
-  //       ? selectedPlatforms.filter((p) => p !== platform)
-  //       : [...selectedPlatforms, platform]
-  //   );
-  // };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -120,7 +102,7 @@ export default function AddProjectPage() {
         setIsError(false)
       }
     }
-    
+
     else {
       // update the app
       console.log("Update Request on ", `${url}${id}`);
@@ -306,3 +288,8 @@ export default function AddProjectPage() {
   )
 }
 
+export default function App() {
+  return (<Suspense>
+    <AddProjectPage />
+  </Suspense>)
+}
