@@ -7,7 +7,7 @@ jobs:
   semantic_release:
     runs-on: ubuntu-latest
     steps:
-      - name: Configure Git credentials
+      - name: Configure Git Credentials
         run: |
           git config --global user.email "plurality.web3@gmail.com"
           git config --global user.name "semantic-release-bot"
@@ -26,7 +26,12 @@ jobs:
           node-version: 20
 
       - name: Install dependencies
-        run: npm install
+        run: |
+          npm install --legacy-peer-deps
+      
+      - name: Prepare Environment files
+        run: |
+          cp .env.production.example .env.production
 
       - name: Get Version from package.json
         id: get_version
@@ -34,7 +39,8 @@ jobs:
       
       - name: Build and Push Docker Image
         run: |
-          docker build . --file Dockerfile --tag ghcr.io/web3-plurality/plurality-backend-api:latest \
-          && docker push ghcr.io/web3-plurality/plurality-backend-api:latest \
-          && docker tag ghcr.io/web3-plurality/plurality-backend-api:latest ghcr.io/web3-plurality/plurality-backend-api:${{ env.VERSION }} \
-          && docker push ghcr.io/web3-plurality/plurality-backend-api:${{ env.VERSION }}
+          docker build . --file Dockerfile --tag ghcr.io/web3-plurality/plurality-developer-dashboard:latest \
+          && docker push ghcr.io/web3-plurality/plurality-developer-dashboard:latest \
+          && docker tag ghcr.io/web3-plurality/plurality-developer-dashboard:latest ghcr.io/web3-plurality/plurality-developer-dashboard:${{ env.VERSION }} \
+          && docker push ghcr.io/web3-plurality/plurality-developer-dashboard:${{ env.VERSION }}
+          

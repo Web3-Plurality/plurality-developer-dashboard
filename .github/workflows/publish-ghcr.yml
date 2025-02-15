@@ -11,7 +11,7 @@ jobs:
   semantic_release:
     runs-on: ubuntu-latest
     steps:
-      - name: Configure Git credentials
+      - name: Configure Git Credentials
         run: |
           git config --global user.email "plurality.web3@gmail.com"
           git config --global user.name "semantic-release-bot"
@@ -30,7 +30,12 @@ jobs:
           node-version: 20
 
       - name: Install dependencies
-        run: npm install
+        run: |
+          npm install --legacy-peer-deps
+      
+      - name: Prepare Environment files
+        run: |
+          cp .env.staging.example .env.production
 
       - name: Semantic Release
         run: npx semantic-release
