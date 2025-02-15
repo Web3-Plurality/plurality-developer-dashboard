@@ -131,7 +131,7 @@ export default function DashboardPage() {
           <h1 className="text-3xl font-bold">Developer Dashboard</h1>
         </div>
         <div className="flex space-x-4">
-          <Button onClick={() => router.push("/app")} className="rounded-full flex items-center">
+          <Button onClick={() => router.push("/clientapp")} className="rounded-full flex items-center">
             <PlusCircle className="mr-2 h-4 w-4" /> Add App
           </Button>
           <Button onClick={() => logout()} className="rounded-full flex items-center">
@@ -165,7 +165,7 @@ export default function DashboardPage() {
               clientAppId: app?.id,
               streamId: app?.streamId              
             })
-            router.push(`/app?id=${app.id}`)
+            router.push(`/clientapp?id=${app.id}`)
           }} />
         ))}
       </div>
