@@ -50,16 +50,28 @@ function AddProjectPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setIsLoading(true)
+
 
     const clientId = localStorage.getItem("clientId");
     const url = `${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app/`
     const stytchToken = localStorage.getItem("stytchToken");
 
-
     // Remove the last URL if it's empty
-    if (appUrls[appUrls.length - 1] === "") {
+    if (appUrls.length > 1 && appUrls[appUrls.length - 1] === "") {
       appUrls.pop();
+    }
+
+    console.log("Expression Result: ", !((logo || logoFile) && profileName && profileDescription && appUrls[0]));
+    console.log(logo);
+    console.log(logoFile);
+    console.log(profileName);
+    console.log(profileDescription);
+    console.log(appUrls);
+
+    if ( !((logo || logoFile) && profileName && profileDescription && appUrls[0])) {
+      console.log("Enter All Feilds");
+      setError("Please enter all feilds.");
+      return;
     }
 
     const urlRegex = /^(https?:\/\/)?(localhost(:\d+)?|([\da-zA-Z.-]+\.[a-zA-Z]{2,6})(:\d+)?)([/\w .-]*)*\/?$/;
@@ -74,6 +86,13 @@ function AddProjectPage() {
       console.log("Please add valid URLs.");
       return;
     }
+
+    console.log("ALL OKAY!!!!");
+
+
+
+    setIsLoading(true)
+    setError("")
 
     // If id is not available - add new app 
     if (!id) {
@@ -102,7 +121,6 @@ function AddProjectPage() {
         setIsError(false)
       }
     }
-
     else {
       // update the app
       console.log("Update Request on ", `${url}${id}`);
@@ -160,6 +178,7 @@ function AddProjectPage() {
 
   const handleAppUrlChange = (index: number, value: string) => {
     setIsError(false);
+
     const newAppUrls = [...appUrls]
     newAppUrls[index] = value
     setAppUrls(newAppUrls)
@@ -203,7 +222,7 @@ function AddProjectPage() {
           <form onSubmit={handleSubmit}>
             <div className="grid w-full items-center gap-4">
               <div className="flex flex-col space-y-1.5">
-                <Label htmlFor="logo">Logo (Square)</Label>
+                <Label htmlFor="logo">Logo (Square)<span className="text-red-500 font-bold text-md">*</span></Label>
                 <div className="flex items-center space-x-4">
                   {/* {logo && (
                     <img
@@ -230,13 +249,13 @@ function AddProjectPage() {
                 </div>
               </div>
               <div className="flex flex-col space-y-1.5">
-                <Label htmlFor="profileName">Profile Name</Label>
+                <Label htmlFor="profileName">Profile Name<span className="text-red-500 font-bold text-md">*</span></Label>
                 <p className="text-sm text-gray-500">Your profile name will be displayed in place of the highlighted text</p>
                 <NextImage src={"/fwc.png"} width={200} height={200} alt="your profile name in plutrality widget" />
                 <Input id="profileName" value={profileName} onChange={(e) => setProfileName(e.target.value)} />
               </div>
               <div className="flex flex-col space-y-1.5">
-                <Label htmlFor="profileDescription">Profile Description</Label>
+                <Label htmlFor="profileDescription">Profile Description<span className="text-red-500 font-bold text-md">*</span></Label>
                 <p className="text-sm text-gray-500">Your profile description will be displayed in place of the highlighted text</p>
                 <NextImage src={"/fwc-description.png"} width={200} height={200} alt="your profile description in plutrality widget" />
                 <Textarea
@@ -246,7 +265,7 @@ function AddProjectPage() {
                 />
               </div>
               <div className="flex flex-col space-y-1.5">
-                <Label htmlFor="appUrls">App URLs</Label>
+                <Label htmlFor="appUrls">App URLs<span className="text-red-500 font-bold text-md">*</span></Label>
                 <p className="text-sm text-gray-500">
                   Add comma separated URLs of the app that would integrate with Plurality's Modal Box (E.g.
                   http://localhost:3000, https://abc.com etc.)
