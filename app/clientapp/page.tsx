@@ -61,12 +61,6 @@ function AddProjectPage() {
       appUrls.pop();
     }
 
-    console.log("Expression Result: ", !((logo || logoFile) && profileName && profileDescription && appUrls[0]));
-    console.log(logo);
-    console.log(logoFile);
-    console.log(profileName);
-    console.log(profileDescription);
-    console.log(appUrls);
 
     if ( !((logo || logoFile) && profileName && profileDescription && appUrls[0])) {
       console.log("Enter All Feilds");
@@ -86,10 +80,6 @@ function AddProjectPage() {
       console.log("Please add valid URLs.");
       return;
     }
-
-    console.log("ALL OKAY!!!!");
-
-
 
     setIsLoading(true)
     setError("")
