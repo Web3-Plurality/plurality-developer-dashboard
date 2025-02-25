@@ -63,8 +63,8 @@ function AddProjectPage() {
 
 
     if ( !((logo || logoFile) && profileName && profileDescription && appUrls[0])) {
-      console.log("Enter All Feilds");
-      setError("Please enter all feilds.");
+      console.log("Enter All Fields");
+      setError("Please enter all fields.");
       return;
     }
 

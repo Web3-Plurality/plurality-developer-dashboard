@@ -120,7 +120,7 @@ export default function AppCard({ app, onEdit }: { app: ClientApp, onEdit: () =>
 
         {/* Client App Secret */}
         <p className="text-sm text-gray-500 mb-2 flex items-center gap-2 cursor-pointer">
-          Client APP Secret: {project?.clientAppId === app.id ? ShortenId(project.clientSecret) : '********************'}
+          Client App Secret: {project?.clientAppId === app.id ? ShortenId(project.clientSecret) : '********************'}
           {project?.clientAppId === app.id && (
             <IoCopyOutline
               className="ml-auto cursor-pointer hover:text-gray-700 transition-colors"
