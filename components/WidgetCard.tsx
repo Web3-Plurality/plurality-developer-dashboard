@@ -700,25 +700,6 @@ export default function WidgetCard({
                       <path d="m19.07 4.93-1.41 1.41"></path>
                     </svg>
                   </button>
-                  {/* <button
-                    onClick={() => handleThemeChange("dark")}
-                    className={`w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center ${customizationData.general.theme === "dark" ? "ring-2 ring-offset-2 ring-gray-400" : ""}`}
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="text-gray-600"
-                    >
-                      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-                    </svg>
-                  </button> */}
                 </div>
               </div>
             </div>
@@ -770,7 +751,16 @@ export default function WidgetCard({
                 </label>
               </div>
             </div>
-            {/* <img src={'/light-icon.svg'} alt='authentication-tips' /> */}
+            <div className="flex items-center gap-3 mt-7 mb-2 p-1 border rounded-md" style={{ backgroundColor: 'rgba(0, 206, 186, 0.15)' }}>
+              <img
+                src="/light-icon.png"
+                alt="authentication-tips"
+                className="w-4 h-4 shrink-0"
+              />
+              <span className="text-xs text-gray-700">
+                Pro tip: If your users are non-technical, stick to just Email/Gmail
+              </span>
+            </div>
           </div>
         </div>
       ),
@@ -790,7 +780,7 @@ export default function WidgetCard({
         <div className="space-y-5">
           <div>
             <h3 className="text-sm font-medium mb-3">Select or create profile</h3>
-            <div className="bg-teal-50 p-3 rounded-md mb-4 text-sm">
+            <div className="bg-teal-50 p-3 rounded-md mb-4 text-xs">
               We offer some pre-built universal profiles. Use these to get access to rich user context and also reduce
               steps for your users
             </div>
@@ -944,27 +934,11 @@ export default function WidgetCard({
               </div>
 
               {/* Pro Tip */}
-              <div className="flex items-start gap-2 bg-blue-50 p-3 rounded-md text-sm text-blue-800">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="mt-0.5"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M12 16v-4" />
-                  <path d="M12 8h.01" />
-                </svg>
-                <div>
-                  <span className="font-medium">Pro tip:</span> Less is more. Limit questions to max 3 to reduce
-                  friction
-                </div>
+              <div className="flex items-center justify-start gap-2 p-2 rounded-md text-sm" style={{ backgroundColor: 'rgba(0, 206, 186, 0.15)' }}>
+                <img src="/light-icon.png" alt="" />
+                <span className="text-xs mt-[3px]">Pro tip: Less is more. Limit questions to max 3 to reduce
+                friction
+                </span>
               </div>
             </>
           )}
@@ -998,7 +972,7 @@ export default function WidgetCard({
               placeholder="Enter your app name"
               value={appName}
               onChange={(e) => {
-                if(appName.length < 20) {
+                if (appName.length < 20) {
                   setAppName(e.target.value)
                 }
               }}
@@ -1072,53 +1046,53 @@ export default function WidgetCard({
 
   return (
     <div className="h-[800px] min-w-[500px] max-w-md bg-white rounded-xl flex flex-col shadow-lg border border-gray-100 overflow-hidden">
-    <div className="p-6 flex flex-col flex-1 overflow-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
-      <div>
-        <h2 className="text-xl font-semibold mb-1">Welcome to our Demo!</h2>
-        <p className="text-sm text-gray-600 mb-6">
-          Play around, find out what works best for your application, and then click next to generate your customized
-          widget
-        </p>
-        {sections.map((section) => (
-          <div key={section.id} className="mb-4 border-b border-gray-200 last:border-b-0 pb-4 last:pb-0">
-            <button onClick={() => toggleSection(section.id)} className="w-full flex items-center justify-between py-2">
-              <span className="font-medium text-left">{section.title}</span>
-              {expandedSection === section.id ? (
-                <ChevronUp className="h-5 w-5 text-gray-500" />
-              ) : (
-                <ChevronDown className="h-5 w-5 text-gray-500" />
-              )}
-            </button>
-            {expandedSection === section.id && (
-              <div className="mt-2">
-                {section.description && <div className="text-xs text-gray-600 mb-4">{section.description}</div>}
-                {section.content ? (
-                  section.content
+      <div className="p-6 flex flex-col flex-1 overflow-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+        <div>
+          <h2 className="text-xl font-semibold mb-1">Welcome to our Demo!</h2>
+          <p className="text-sm text-gray-600 mb-6">
+            Play around, find out what works best for your application, and then click next to generate your customized
+            widget
+          </p>
+          {sections.map((section) => (
+            <div key={section.id} className="mb-4 border-b border-gray-200 last:border-b-0 pb-4 last:pb-0">
+              <button onClick={() => toggleSection(section.id)} className="w-full flex items-center justify-between py-2">
+                <span className="font-medium text-left">{section.title}</span>
+                {expandedSection === section.id ? (
+                  <ChevronUp className="h-5 w-5 text-gray-500" />
                 ) : (
-                  <p className="text-sm text-gray-600">
-                    Configuration options for {section.title.toLowerCase()} will appear here.
-                  </p>
+                  <ChevronDown className="h-5 w-5 text-gray-500" />
                 )}
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-  
-      {/* Footer always at the bottom */}
-      <div className="mt-auto pt-10 flex justify-end gap-2">
-        <Button variant="outline" className="text-gray-700 border-gray-300 hover:bg-gray-100" disabled>
-          Save config for later
-        </Button>
-        <Button
-          className="bg-emerald-500 hover:bg-emerald-600 text-white flex items-center gap-1"
-          onClick={handleFinishSetup}
-        >
-          Finish Setup <ArrowRight className="h-4 w-4" />
-        </Button>
+              </button>
+              {expandedSection === section.id && (
+                <div className="mt-2">
+                  {section.description && <div className="text-xs text-gray-600 mb-4">{section.description}</div>}
+                  {section.content ? (
+                    section.content
+                  ) : (
+                    <p className="text-sm text-gray-600">
+                      Configuration options for {section.title.toLowerCase()} will appear here.
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Footer always at the bottom */}
+        <div className="mt-auto pt-10 flex justify-end gap-2">
+          <Button variant="outline" className="text-gray-700 border-gray-300 hover:bg-gray-100" disabled>
+            Save config for later
+          </Button>
+          <Button
+            className="bg-emerald-500 hover:bg-emerald-600 text-white flex items-center gap-1"
+            onClick={handleFinishSetup}
+          >
+            Finish Setup <ArrowRight className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
     </div>
-  </div>
-  
+
   )
 }

@@ -60,12 +60,12 @@ type Question = SimpleQuestion | MultiChoiceQuestion | CategoryQuestion
 
 interface OnboardingQuestionsProps {
   questions: Question[]
+  currentQuestionIndex: number
+  setCurrentQuestionIndex: React.Dispatch<React.SetStateAction<number>>
   onComplete?: (answers: Question[]) => void
 }
 
-const OnboardingQuestions = ({ questions, onComplete }: OnboardingQuestionsProps) => {
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
-
+const OnboardingQuestions = ({ questions, currentQuestionIndex, setCurrentQuestionIndex, onComplete }: OnboardingQuestionsProps) => {
   const [answers, setAnswers] = useState<Question[]>([])
 
   useEffect(() => {
@@ -224,17 +224,24 @@ const OnboardingQuestions = ({ questions, onComplete }: OnboardingQuestionsProps
       {questions[currentQuestionIndex] ? (
         <>
           <div className="p-8">
-            <div className="text-gray-500 mb-6">
+            {questions[currentQuestionIndex]?.type !== 'CATEGORY_QUESTION' && <div className="text-gray-500 mb-6">
               Question {currentQuestionIndex + 1} of {questions.length}
-            </div>
+            </div>}
 
             <h2 className="text-2xl font-bold text-gray-800 mb-3">
-              {questions[currentQuestionIndex]?.mainQuestion || `Question ${currentQuestionIndex + 1}`}
+              {questions[currentQuestionIndex]?.type === 'CATEGORY_QUESTION' ? (
+                  <>Pick topics that interest you</>
+              ) : (
+                <>
+                 {questions[currentQuestionIndex]?.mainQuestion || `Question ${currentQuestionIndex + 1}`}
+                </>
+              )}
+             
             </h2>
 
-            <p className="text-gray-600 mb-6">
+            {questions[currentQuestionIndex]?.type !== 'CATEGORY_QUESTION' && <p className="text-gray-600 mb-6">
               {questions[currentQuestionIndex]?.supportingText || "Please provide your answer below"}
-            </p>
+            </p>}
 
             {renderQuestionInput()}
 

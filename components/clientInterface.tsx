@@ -3,6 +3,7 @@ import DeploymentConfig from "./clientInterface/deploymentConfig";
 import ProfileConfig from "./clientInterface/profileConfig";
 import PlatformConnectionConfig from "./clientInterface/platformConnectionConfig";
 import OnboardingQuestions from "./clientInterface/oboardingQuestions";
+import { useState } from "react";
 
 export default function ClientInterface({
   customizationData,
@@ -13,25 +14,27 @@ export default function ClientInterface({
   questions,
   appName,
 }) {
-  const { general, authOptions } = customizationData;
-  const isDark = general.theme === "dark";
+   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
+   const { general, authOptions } = customizationData;
+   const isDark = general.theme === "dark";
 
   return (
     <div
-      className={`w-[450px] h-[600px] rounded-[30px] overflow-hidden shadow-lg border ${isDark
+      className={`w-[450px] h-[600px] rounded-[30px] overflow-auto shadow-lg border ${isDark
         ? "bg-gray-900 border-gray-700 text-white"
         : "bg-[#F9F9F9] border-gray-100 text-gray-900"
         } flex flex-col`}
     >
       <div className="mb-8 mt-8 flex flex-col items-center">
-       {expandedSection === 'platformConnection' &&  <p className="text-[30px] font-semibold mb-2
+        {expandedSection === 'platformConnection' && <p className="text-[30px] font-semibold mb-2
         leading-[1.2]
         max-w-[80%] 
         md:text-[30px] 
         sm:text-[28px] 
         max-[410px]:text-[22px] 
         max-[360px]:text-[18px]">Connect Your Platforms</p>}
-        {expandedSection !== 'platformConnection' && <div
+
+        {expandedSection !== 'platformConnection' && expandedSection !== 'userOnboarding' && <div
           className={`font-bold text-xl w-[120px] h-[70px] flex items-center justify-center ${isDark ? "text-white" : "text-black"
             }`}
         >
@@ -44,12 +47,11 @@ export default function ClientInterface({
 
       {/* Content Section */}
       <div className={`flex-grow flex-col
-
-      flex overflow-y-auto items-center gap-4
-        justify-center
-        ${expandedSection === 'profileConfig' ? 'mb-[5rem]': 
-          expandedSection === 'deploymentConfig' || expandedSection === 'userOnboarding' ? '':
-        'mb-12'}`}
+  flex overflow-y-auto items-start gap-4
+  ${questions[currentQuestionIndex]?.type != 'CATEGORY_QUESTION' ? "justify-center" : "px-4"}
+  ${expandedSection === 'profileConfig' ? 'mb-[5rem]' :
+          expandedSection === 'deploymentConfig' || expandedSection === 'userOnboarding' ? '' :
+            'mb-12'}`}
       >
         {(expandedSection === 'customize' || !expandedSection) &&
           <Customize
@@ -78,8 +80,10 @@ export default function ClientInterface({
         {expandedSection === 'userOnboarding' &&
           <OnboardingQuestions
             questions={questions}
+            currentQuestionIndex={currentQuestionIndex}
+            setCurrentQuestionIndex={setCurrentQuestionIndex}
           />
-          }
+        }
 
       </div>
 
