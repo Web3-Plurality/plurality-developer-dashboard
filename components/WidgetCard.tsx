@@ -770,7 +770,7 @@ export default function WidgetCard({
                 </label>
               </div>
             </div>
-            <img src={'/light-icon.svg'} alt='authentication-tips' />
+            {/* <img src={'/light-icon.svg'} alt='authentication-tips' /> */}
           </div>
         </div>
       ),
