@@ -1,156 +1,316 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import axios from "axios"
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Loader2 } from "lucide-react"
+import { selectProfileType } from "@/lib/orbis-utils"
+import ClientInterface from "@/components/clientInterface"
+import WidgetCard from "@/components/WidgetCard"
+import { useAppStore } from "./store/useAppStore"
+import { useProjects } from "@/contexts/ProjectContext"
 
-export default function AuthPage() {
-  const [activeTab, setActiveTab] = useState("register")
-  const [projectName, setProjectName] = useState("")
-  const [website, setWebsite] = useState("")
-  const [email, setEmail] = useState("")
-  const [errors, setErrors] = useState<{ [key: string]: string }>({})
-  const [isLoading, setIsLoading] = useState(true) // Added loading state
-  const [stytchToken, setStytchToken] = useState<string | null>(null);
+interface ClientApp {
+  logo: string | null
+  profileName: string
+  profileDescription: string
+  domains: string[],
+  id: string,
+  clientSecret: string,
+  streamId: string
+}
+
+type ProfileType = {
+  id: string;
+  label: string;
+  streamId?: string;
+  platforms?: any[];
+}
+
+type SimpleQuestionType = {
+  id: number
+  type: "SIMPLE_QUESTION"
+  mainQuestion: string
+  supportingText: string
+}
+
+type MultiChoiceQuestionType = {
+  id: number
+  type: "MULTICHOICE_QUESTION"
+  choiceOptions: Option[]
+}
+
+type TagSelectionQuestionType = {
+  id: number
+  type: "CATEGORY_QUESTION"
+  mainQuestion: string
+  supportingText: string
+  categories: { id: number; name: string }[]
+  tags: Tag[]
+}
+
+type Question = SimpleQuestionType | MultiChoiceQuestionType | TagSelectionQuestionType
+
+export default function DashboardPage() {
   const router = useRouter()
+  const [clientApps, setClientApps] = useState<ClientApp[]>([])
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [projectName, setProjectName] = useState("");
+  const [projectWebsite, setProjectWebsite] = useState("");
+  const [expandedSection, setExpandedSection] = useState("customize")
+  const { app, setApp } = useAppStore(); // use for edit flow
+  const { addProject, project } = useProjects() // use for secrt flow
 
-  // if token is already have then redirect to dashboard
-  useEffect(()=>{
-   const token =  localStorage.getItem("stytchToken")
-    if (token) {
-      router.push("/dashboard")
-    }else{
+  // 1.  CUSTOMIZATION DATA
+  const [customizationData, setCustomizationData] = useState({
+    general: {
+      theme: "light",
+      icon: {
+        light: "",
+        dark: ""
+      }
+    },
+    authOptions: {
+      email: false,
+      gmail: true,
+      metamask: true
+    }
+  })
+
+  // 2. PROFILE CONFIGURATION DATA
+  const [selectedProfileType, setSelectedProfileType] = useState<ProfileType | null>(null)
+  const [profileName, setProfileName] = useState("")
+  const [profileDescription, setProfileDescription] = useState("")
+
+  // 3. DEPLOYMENT CONFIGURATIONS DATA
+  const [urls, setUrls] = useState([])
+  const [appName, setAppName] = useState("My App")
+
+  // 4. ONBOARDING CONFIGURATIONS DATA
+  const [enableOnboarding, setEnableOnboarding] = useState(false)
+  const [questions, setQuestions] = useState<Question[]>([])
+
+  // const data={
+  //   customizationData,
+  //   profile
+  // }
+
+  // save for later (local storage)
+
+  // finish setup (API bhejna hai)
+  const handleFinishSetup = async () => {
+    try {
+      setIsLoading(true);
+  
+      const onboardingConfig = {
+        customOnboarding: enableOnboarding,
+        questions: questions.map((question) => ({
+          type: question.type,
+          question: question.mainQuestion,
+          supportingText: question.supportingText,
+          options:
+            question.type === "MULTICHOICE_QUESTION"
+              ? question.choiceOptions.map((option) => ({
+                  text: option.text,
+                }))
+              : [],
+          tagGroups:
+            question.type === "CATEGORY_QUESTION"
+              ? question.categories.map((category) => ({
+                  category: category.name,
+                  tags: category.tags?.map((tag) => tag.text) || [],
+                }))
+              : [],
+        })),
+      };
+  
+      const data = {
+        profileName,
+        profileDescription,
+        isUniversalProfileSelected: selectedProfileType?.id !== "custom",
+        universalProfileName: selectedProfileType?.id,
+        logos: {
+          light: customizationData.general.icon.light,
+          dark: customizationData.general.icon.dark,
+        },
+        authOptions: customizationData.authOptions,
+        clientId: localStorage.getItem("clientId"),
+        domains: urls,
+        appName,
+        onboardingConfig,
+        platformNeeded:
+          selectedProfileType?.id === "custom"
+            ? selectedProfileType.platforms
+            : [],
+      };
+  
+      const token = localStorage.getItem("stytchToken");
+  
+      if (!token) {
+        localStorage.setItem("configData", JSON.stringify(data));
+        router.push("/auth");
+        return;
+      }
+  
+      const response = await axios.post(
+        `${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app`,
+        data,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+  
+      if (response.status === 200) {
+        addProject({
+          clientAppId: response.data.data.clientAppId,
+          clientAppSecret: response.data.data.clientAppSecret,
+        });
+        router.push("/dashboard");
+      } else {
+        alert("Failed to create client app.");
+      }
+    } catch (error) {
+      console.error("Error creating client app:", error);
+      alert("An error occurred. Please try again.");
+    } finally {
       setIsLoading(false);
     }
+  };
+  
 
-  },[])
 
-  useEffect(() => {
-    setStytchToken(localStorage.getItem("stytchToken"));
-  }, []);
 
-  const validateForm = () => {
-    const newErrors: { [key: string]: string } = {}
-    if (activeTab === "register") {
-      if (!projectName) newErrors.projectName = "Project name is required"
-      if (!website) {
-        newErrors.website = "Website is required"
-      } else if (!/^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/.test(website)) {
-        newErrors.website = "Please enter a valid URL"
-      }
-    }
-    if (!email) {
-      newErrors.email = "Email is required"
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      newErrors.email = "Please enter a valid email"
-    }
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (validateForm()) {
-      setIsLoading(true) // Set loading to true
+// const getClientApps = async () => {
+//   const url = `${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client`
+//   const clientId = localStorage.getItem("clientId")
+//   const stytchToken = localStorage.getItem("stytchToken");
 
-      const url = `${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client/login`
-      try {
-        
-        const response = await axios.post(url, { email })
+//   if (!clientId) {
+//     setError("Client ID not found. Please log in again.")
+//     setIsLoading(false)
+//     localStorage.clear();
+//     router.push("/")
 
-        if (response?.data?.success) {
-          if (activeTab === "register") {
-            localStorage.setItem("website", website)
-            localStorage.setItem("projectName", projectName)
-          }
-          localStorage.setItem("emailId", response.data.emailId)
-          router.push("/otp")
-        } else {
-          console.log("Something went wrong with the request")
-          setErrors({ ...errors, submit: "Login failed. Please try again." })
-        }
-      } catch (error) {
-        console.error("Error during submission:", error)
-        setErrors({ ...errors, submit: "An error occurred. Please try again." })
-      } finally {
-        setIsLoading(false) // Set loading to false
-      }
-    }
-  }
+//     return
+//   }
 
-  if (!stytchToken && isLoading) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
-  }
+//   try {
+//     const response = await axios.get(`${url}/`, {
+//       headers: {
+//         Authorization: `Bearer ${stytchToken}`
+//       }
+//     })
+//     // console.log("Response=> ", response)
+//     if (response.data.client && Array.isArray(response.data.client.apps)) {
+//       setProjectName(response.data.client.projectName)
+//       setProjectWebsite(response.data.client.projectWebsite)
+//       const newApp = response.data.client.apps;
 
+//       const updatedApps = await Promise.all(newApp.map(async (app: any) => {
+//         try {
+//           const { streamId } = app;
+
+//           // Fetch stream data using selectProfileType
+//           const stream_data = await selectProfileType(streamId);
+
+//           // If the rows array is empty, we can set default values
+//           const { profile_name = '', description = '' } = stream_data?.rows[0] || {};
+
+//           return {
+//             ...app,  // Retain the existing app properties
+//             profileName: profile_name,  // Add the profiles information
+//             profileDescription: description,  // Add the profiles information
+//           };
+//         } catch (error) {
+//           console.error(`Error processing app with streamId ${app.streamId}:`, error);
+//           return app; // If an error occurs, return the original app object
+//         }
+
+//       })
+//       );
+//       // console.log("UPDATED APPS => ",updatedApps);
+
+//       // const stream_data=await selectProfileType("kjzl6kcym7w8y6hhihqpmq4ul15xjxpwgxgu3zgr02fce448rtqn1tmsyea3110")
+//       // console.log("Stream Data=> ", stream_data)
+//       // setClientApps(response.data.client.apps)
+
+//       setClientApps(updatedApps);
+//     } else {
+//       setError("Unexpected data format received from server")
+//     }
+//   } catch (err) {
+//     setError("You are not authorize please login again")
+//     console.error("Error fetching client apps:", err)
+//     localStorage.clear();
+//     router.push("/")
+//   } finally {
+//     setIsLoading(false)
+//   }
+// }
+
+// useEffect(() => {
+//   getClientApps()
+// }, []) //Fixed useEffect dependency issue
+
+
+const logout = () => {
+  localStorage.clear();
+  router.push("/")
+}
+
+if (isLoading) {
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <Card className="w-[350px]">
-        <CardHeader className="text-center">
-          <div className="flex justify-center items-center space-x-2 cursor-pointer">
-            <img src="/logo.png" alt="Logo" className="h-20" onClick={() => window.open("https://plurality.network", "_blank", "noopener,noreferrer")} />
-          </div>
-          <CardTitle>Developer Dashboard</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="register">Register</TabsTrigger>
-              <TabsTrigger value="login">Login</TabsTrigger>
-            </TabsList>
-            <TabsContent value="register">
-              <form onSubmit={handleSubmit}>
-                <div className="grid w-full items-center gap-4">
-                  <div className="flex flex-col space-y-1.5">
-                    <Label htmlFor="projectName">Name of your project</Label>
-                    <Input id="projectName" value={projectName} onChange={(e) => setProjectName(e.target.value)} />
-                    {errors.projectName && <span className="text-red-500 text-sm">{errors.projectName}</span>}
-                  </div>
-                  <div className="flex flex-col space-y-1.5">
-                    <Label htmlFor="website">Website</Label>
-                    <Input id="website" value={website} onChange={(e) => setWebsite(e.target.value)} />
-                    {errors.website && <span className="text-red-500 text-sm">{errors.website}</span>}
-                  </div>
-                  <div className="flex flex-col space-y-1.5">
-                    <Label htmlFor="email">Business Email</Label>
-                    <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value.trim())} />
-                    {errors.email && <span className="text-red-500 text-sm">{errors.email}</span>}
-                  </div>
-                </div>
-              </form>
-            </TabsContent>
-            <TabsContent value="login">
-              <form onSubmit={handleSubmit}>
-                <div className="grid w-full items-center gap-4">
-                  <div className="flex flex-col space-y-1.5">
-                    <Label htmlFor="loginEmail">Business Email</Label>
-                    <Input id="loginEmail" type="email" value={email} onChange={(e) => setEmail(e.target.value.trim())} />
-                    {errors.email && <span className="text-red-500 text-sm">{errors.email}</span>}
-                  </div>
-                </div>
-              </form>
-            </TabsContent>
-          </Tabs>
-          {errors.submit && <div className="mt-4 text-red-500 text-sm">{errors.submit}</div>}
-        </CardContent>
-        <CardFooter className="flex justify-between">
-          <Button type="submit" onClick={handleSubmit} disabled={isLoading}>
-            {" "}
-            {/* Updated button */}
-            {isLoading ? "Processing..." : activeTab === "register" ? "Register" : "Login"}
-          </Button>
-        </CardFooter>
-      </Card>
+    <div className="flex justify-center items-center h-screen">
+      <Loader2 className="h-8 w-8 animate-spin" />
     </div>
   )
+}
+
+if (error) {
+  return <div className="flex justify-center items-center h-screen text-red-500">{error}</div>
+}
+
+console.log("Urls: ", urls)
+
+return (
+  <div className="mx-auto flex justify-around items-center mt-4">
+    <WidgetCard
+      customizationData={customizationData}
+      setCustomizationData={setCustomizationData}
+      expandedSection={expandedSection}
+      setExpandedSection={setExpandedSection}
+      selectedProfileType={selectedProfileType}
+      setSelectedProfileType={setSelectedProfileType}
+      profileName={profileName}
+      setProfileName={setProfileName}
+      profileDescription={profileDescription}
+      setProfileDescription={setProfileDescription}
+      urls={urls}
+      setUrls={setUrls}
+      handleFinishSetup={handleFinishSetup}
+      enableOnboarding={enableOnboarding}
+      setEnableOnboarding={setEnableOnboarding}
+      questions={questions}
+      setQuestions={setQuestions}
+      appName={appName}
+      setAppName={setAppName}
+    />
+    <ClientInterface
+      customizationData={customizationData}
+      expandedSection={expandedSection}
+      selectedProfileType={selectedProfileType}
+      profileName={profileName}
+      profileDescription={profileDescription}
+      questions={questions}
+      appName={appName}
+    />
+  </div>
+
+)
 }
 

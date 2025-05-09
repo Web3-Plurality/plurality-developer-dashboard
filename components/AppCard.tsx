@@ -22,8 +22,8 @@ export default function AppCard({ app, onEdit }: { app: ClientApp, onEdit: () =>
   const [copiedSecret, setCopiedSecret] = useState(false);
   const [isLoading, setIsLoading] = useState(false) // Added loading state
   const [copiedClientAppId, setCopiedClientAppId] = useState(false);
-  const { addProject } = useProjects()
-  const { project } = useProjects();
+  const { addProject , project} = useProjects()
+
 
   const copyToClipboard = (text: string, field: string) => {
     navigator.clipboard.writeText(text);
@@ -56,7 +56,7 @@ export default function AppCard({ app, onEdit }: { app: ClientApp, onEdit: () =>
       if (response?.data?.success) {
         addProject({
           clientAppId: clientAppId,
-          clientSecret: response?.data?.clientSecret
+          clientAppSecret: response?.data?.clientAppSecret
         })
 
       }
@@ -81,17 +81,17 @@ export default function AppCard({ app, onEdit }: { app: ClientApp, onEdit: () =>
       <CardHeader>
         <div className="flex justify-between items-center">
           <CardTitle className="text-lg font-bold">{app.profileName}</CardTitle>
-          <div className="p-2 border-2  rounded-md shadow-sm shadow-gray-200 cursor-pointer" onClick={onEdit}>
+          {/* <div className="p-2 border-2  rounded-md shadow-sm shadow-gray-200 cursor-pointer" onClick={onEdit}>
             <MdModeEdit size={20} />
-          </div>
+          </div> */}
 
         </div>
       </CardHeader>
       <CardContent>
 
-        {app.logo && (
+        {app?.logos?.light  && (
           <img
-            src={app.logo || "/placeholder.svg"}
+            src={app?.logos?.light || "/placeholder.svg"}
             alt={`${app.profileName} logo`}
             className="w-16 h-16 object-cover mb-4 rounded-lg shadow-sm"
           />
@@ -120,11 +120,11 @@ export default function AppCard({ app, onEdit }: { app: ClientApp, onEdit: () =>
 
         {/* Client App Secret */}
         <p className="text-sm text-gray-500 mb-2 flex items-center gap-2 cursor-pointer">
-          Client App Secret: {project?.clientAppId === app.id ? ShortenId(project.clientSecret) : '********************'}
+          Client App Secret: {project?.clientAppId === app.id ? ShortenId(project.clientAppSecret) : '********************'}
           {project?.clientAppId === app.id && (
             <IoCopyOutline
               className="ml-auto cursor-pointer hover:text-gray-700 transition-colors"
-              onClick={() => copyToClipboard(project.clientSecret, "secret")}
+              onClick={() => copyToClipboard(project.clientAppSecret, "secret")}
             />
           )}
           {copiedSecret && <span className="text-green-500 text-xs">Copied!</span>}

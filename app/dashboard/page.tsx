@@ -85,7 +85,6 @@ export default function DashboardPage() {
         // const stream_data=await selectProfileType("kjzl6kcym7w8y6hhihqpmq4ul15xjxpwgxgu3zgr02fce448rtqn1tmsyea3110")
         // console.log("Stream Data=> ", stream_data)
         // setClientApps(response.data.client.apps)
-
         setClientApps(updatedApps);
       } else {
         setError("Unexpected data format received from server")
@@ -131,7 +130,7 @@ export default function DashboardPage() {
           <h1 className="text-3xl font-bold">Developer Dashboard</h1>
         </div>
         <div className="flex space-x-4">
-          <Button onClick={() => router.push("/clientapp")} className="rounded-full flex items-center">
+          <Button onClick={() => router.push("/")} className="rounded-full flex items-center">
             <PlusCircle className="mr-2 h-4 w-4" /> Add App
           </Button>
           <Button onClick={() => logout()} className="rounded-full flex items-center">

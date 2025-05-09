@@ -7,6 +7,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
+import { useProjects } from "@/contexts/ProjectContext"
 
 export default function OTPPage() {
   const [otp, setOtp] = useState("")
@@ -14,6 +15,9 @@ export default function OTPPage() {
   const [isLogin, setIsLogin] = useState(false)
   const [isLoading, setIsLoading] = useState(false) // Added loading state
   const router = useRouter()
+    const { addProject , project} = useProjects() 
+
+  // New dev dashboard
 
   useEffect(() => {
     // Check if we're coming from login or registration
@@ -38,28 +42,60 @@ export default function OTPPage() {
         projectName: isLogin ? undefined : projectName,
         projectWebsite: isLogin ? undefined : website,
         emailId: emailId,
-      })
-
+      });
+    
       if (response?.data?.success) {
-        console.log("response otp", response)
-        if(!response?.data?.client.projectName && !response?.data?.client.projectWebsite) {
-          setError("The account not found, please sign up first.")
+        const client = response?.data?.client;
+    
+        // Check if client info is missing
+        if (!client?.projectName && !client?.projectWebsite) {
+          setError("The account was not found. Please sign up first.");
+          return;
         }
-        else{
-          localStorage.setItem("clientId", response.data.client.id)
-          localStorage.setItem("stytchToken", response.data.stytchToken);
-          router.push("/dashboard")
-        }       
-      } 
-      else {
-        setError("Authentication failed. Please try again.")
+    
+        // Save tokens to localStorage
+        localStorage.setItem("clientId", client.id);
+        localStorage.setItem("stytchToken", response.data.stytchToken);
+        const data = localStorage.getItem("configData");
+        const onboardingConfig = data ? JSON.parse(data) : null;
+    
+        const newData = {
+          ...onboardingConfig,
+          clientId: client.id
+        }
+
+        // Create client app
+        const response1 = await axios.post(
+          `${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app`,
+          newData,
+          {
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${response.data.stytchToken}`,
+            },
+          }
+        );
+    
+        if (response1.status === 200) {
+          // Save credentials to context
+          addProject({
+            clientAppId: response1.data.data.clientAppId,
+            clientAppSecret: response1.data.data.clientAppSecret,
+          });
+          router.push("/dashboard");
+        } else {
+          alert("Failed to create client app.");
+        }
+      } else {
+        setError("Authentication failed. Please try again.");
       }
     } catch (error) {
-      console.error("Error during OTP verification:", error)
-      setError("An error occurred. Please try again.")
+      console.error("Error during OTP verification:", error);
+      setError("An error occurred. Please try again.");
     } finally {
-      setIsLoading(false) // Set loading to false after request completes
+      setIsLoading(false); // Set loading to false after request completes
     }
+    
   }
 
   return (
