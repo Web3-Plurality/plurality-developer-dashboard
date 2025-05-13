@@ -18,7 +18,7 @@ const ProfileConfig = ({
   profileDescription: string;
 }) => {
   const title = `Welcome to Your ${selectedProfileType?.id === 'custom' ? profileName : selectedProfileType?.label} Profile!`
-  const description = `Earn points by connecting your ${selectedProfileType?.id === 'custom' ? profileDescription : selectedProfileType?.label} profiles.`
+  const description = `${selectedProfileType?.id === 'custom' ? profileDescription : `Earn points by connecting your ${selectedProfileType?.label} profiles.`} `
 
   return (
     <div className="flex flex-col items-center text-center mt-10">

@@ -826,7 +826,11 @@ export default function WidgetCard({
                     id="profileDescription"
                     placeholder="Enter Description"
                     value={profileDescription}
-                    onChange={(e) => setProfileDescription(e.target.value)}
+                    onChange={(e) => {
+                      if(e.target.value.length <= 70) {
+                        setProfileDescription(e.target.value)
+                      }
+                    }}
                   />
                 </div>
               </div>
@@ -1044,6 +1048,20 @@ export default function WidgetCard({
 
   ]
 
+  const isButtonDisabled = () => {
+    if(!customizationData.general.icon.light) return true;
+    if(!urls.length) return true;
+    if(!appName || appName == "<app_name_here>") return true;
+
+    if(selectedProfileType?.id == "custom" && 
+      ((!profileName || profileName == "<profile_name>") || 
+      (!profileDescription || profileDescription == "Your custom profile description here") ||
+      !selectedProfileType?.platforms?.length)
+    ) return true;
+
+    if(enableOnboarding &&questions.length == 0) return true;
+  }
+
   return (
     <div className="h-[800px] min-w-[500px] max-w-md bg-white rounded-xl flex flex-col shadow-lg border border-gray-100 overflow-hidden">
       <div className="p-6 flex flex-col flex-1 overflow-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
@@ -1087,6 +1105,7 @@ export default function WidgetCard({
           <Button
             className="bg-emerald-500 hover:bg-emerald-600 text-white flex items-center gap-1"
             onClick={handleFinishSetup}
+            disabled={isButtonDisabled()}
           >
             Finish Setup <ArrowRight className="h-4 w-4" />
           </Button>

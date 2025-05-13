@@ -80,12 +80,12 @@ export default function DashboardPage() {
 
   // 2. PROFILE CONFIGURATION DATA
   const [selectedProfileType, setSelectedProfileType] = useState<ProfileType | null>(null)
-  const [profileName, setProfileName] = useState("")
-  const [profileDescription, setProfileDescription] = useState("")
+  const [profileName, setProfileName] = useState("<profile_name>")
+  const [profileDescription, setProfileDescription] = useState("Your custom profile description here")
 
   // 3. DEPLOYMENT CONFIGURATIONS DATA
   const [urls, setUrls] = useState([])
-  const [appName, setAppName] = useState("My App")
+  const [appName, setAppName] = useState("<app_name_here>")
 
   // 4. ONBOARDING CONFIGURATIONS DATA
   const [enableOnboarding, setEnableOnboarding] = useState(false)
