@@ -19,6 +19,7 @@ interface ClientApp {
   id: string,
   clientSecret: string,
   streamId: string
+  appName: string,
 }
 
 export default function DashboardPage() {
@@ -66,7 +67,7 @@ export default function DashboardPage() {
           const stream_data = await selectProfileType(streamId);
           
            // If the rows array is empty, we can set default values
-          const { profile_name = '', description = '' } = stream_data.rows[0] || {};
+          const { profile_name = '', description = '' } = stream_data?.rows[0] || {};
 
             return {
               ...app,  // Retain the existing app properties
@@ -144,6 +145,8 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      <>{console.log("Client Apps => ", clientApps)}</>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {clientApps.map((app) => (
           <AppCard key={app.id} app={app} onEdit={() => {
@@ -153,7 +156,8 @@ export default function DashboardPage() {
               profileDescription: app?.profileDescription,
               domains: app?.domains,
               clientAppId: app?.id,
-              streamId: app?.streamId              
+              streamId: app?.streamId,
+              appName: app?.appName,           
             })
             router.push(`/clientapp?id=${app.id}`)
           }} />

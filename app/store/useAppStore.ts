@@ -8,7 +8,8 @@ interface AppData {
   domains: string[];
   streamId: string;
   clientAppId: string;
-  clientAppSecret: string;
+  clientAppSecret?: string;
+  appName: string;
 }
 
 interface AppStore {

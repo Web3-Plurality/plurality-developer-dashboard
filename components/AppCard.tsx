@@ -7,13 +7,17 @@ import { Button } from "./ui/button";
 import axios from "axios";
 
 interface ClientApp {
-  logo: string | null
-  profileName: string
-  profileDescription: string
+  logos: {
+    light: string
+    dark: string
+  },
+  profileName: string,
+  profileDescription: string,
   domains: string[],
   id: string,
   clientSecret: string,
-  streamId: string
+  streamId: string,
+  appName: string,
 }
 
 
@@ -22,7 +26,7 @@ export default function AppCard({ app, onEdit }: { app: ClientApp, onEdit: () =>
   const [copiedSecret, setCopiedSecret] = useState(false);
   const [isLoading, setIsLoading] = useState(false) // Added loading state
   const [copiedClientAppId, setCopiedClientAppId] = useState(false);
-  const { addProject , project} = useProjects()
+  const { addProject, project } = useProjects()
 
 
   const copyToClipboard = (text: string, field: string) => {
@@ -80,7 +84,10 @@ export default function AppCard({ app, onEdit }: { app: ClientApp, onEdit: () =>
     <Card className="transition-transform duration-300 ease-in-out transform hover:scale-105 hover:shadow-xl shadow-md rounded-lg border border-gray-200">
       <CardHeader>
         <div className="flex justify-between items-center">
-          <CardTitle className="text-lg font-bold">{app.profileName}</CardTitle>
+          <div className="flex flex-col">
+            <CardTitle className="text-lg font-bold text-gray-800">{app.profileName}</CardTitle>
+            <span className="text-sm text-gray-500">{app.appName}</span>
+          </div>
           {/* <div className="p-2 border-2  rounded-md shadow-sm shadow-gray-200 cursor-pointer" onClick={onEdit}>
             <MdModeEdit size={20} />
           </div> */}
@@ -89,7 +96,7 @@ export default function AppCard({ app, onEdit }: { app: ClientApp, onEdit: () =>
       </CardHeader>
       <CardContent>
 
-        {app?.logos?.light  && (
+        {app?.logos?.light && (
           <img
             src={app?.logos?.light || "/placeholder.svg"}
             alt={`${app.profileName} logo`}
