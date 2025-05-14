@@ -177,7 +177,13 @@ const PlatformConnectionConfig: React.FC<PlatformConnectionConfigProps> = ({
           {/* Satellite platforms positioned in a circle */}
           {satellitePlatforms?.map((platform, index) => {
             // Calculate position on the circle
-            const angle = (index * (2 * Math.PI / satellitePlatforms.length)) + Math.PI / 6;
+            const offset = satellitePlatforms.length === 4
+              ? Math.PI / 4  // 45°
+              : satellitePlatforms.length === 5
+                ? Math.PI / 3.4  // 60°
+                : Math.PI / 6; // 30°
+                
+            const angle = (index * (2 * Math.PI / satellitePlatforms.length)) + offset;
             // Radius - distance from center
             const radius = 150;
 

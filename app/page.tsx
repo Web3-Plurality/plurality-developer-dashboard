@@ -144,15 +144,16 @@ export default function DashboardPage() {
             ? selectedProfileType.platforms
             : [],
       };
-  
+
       const token = localStorage.getItem("stytchToken");
   
       if (!token) {
+        console.log("Here 5");
         localStorage.setItem("configData", JSON.stringify(data));
         router.push("/auth");
         return;
       }
-  
+        
       const response = await axios.post(
         `${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app`,
         data,
@@ -161,15 +162,22 @@ export default function DashboardPage() {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
+          validateStatus: () => true,
         }
       );
   
+      console.log("Response from API:", response.status);
+
       if (response.status === 200) {
         addProject({
           clientAppId: response.data.data.clientAppId,
           clientAppSecret: response.data.data.clientAppSecret,
         });
         router.push("/dashboard");
+      } else if (response.status === 401) {
+        localStorage.removeItem("stytchToken");
+        localStorage.setItem("configData", JSON.stringify(data));
+        router.push("/auth");
       } else {
         alert("Failed to create client app.");
       }

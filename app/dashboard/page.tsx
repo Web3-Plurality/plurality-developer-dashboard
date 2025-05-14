@@ -103,12 +103,6 @@ export default function DashboardPage() {
     getClientApps()
   }, []) //Fixed useEffect dependency issue
 
-
-  const logout = () => {
-    localStorage.clear();
-    router.push("/")
-  }
-
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-screen">
@@ -132,9 +126,6 @@ export default function DashboardPage() {
         <div className="flex space-x-4">
           <Button onClick={() => router.push("/")} className="rounded-full flex items-center">
             <PlusCircle className="mr-2 h-4 w-4" /> Add App
-          </Button>
-          <Button onClick={() => logout()} className="rounded-full flex items-center">
-            Logout
           </Button>
         </div>
       </div>

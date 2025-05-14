@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { useProjects } from "@/contexts/ProjectContext"
+import { useAuth } from "@/contexts/AuthContext"
 
 export default function OTPPage() {
   const [otp, setOtp] = useState("")
@@ -16,6 +17,8 @@ export default function OTPPage() {
   const [isLoading, setIsLoading] = useState(false) // Added loading state
   const router = useRouter()
     const { addProject , project} = useProjects() 
+
+    const { login } = useAuth()
 
   // New dev dashboard
 
@@ -55,7 +58,16 @@ export default function OTPPage() {
     
         // Save tokens to localStorage
         localStorage.setItem("clientId", client.id);
-        localStorage.setItem("stytchToken", response.data.stytchToken);
+        
+        login(response.data.stytchToken);
+
+        const authFlow = localStorage.getItem("auth");
+        if(authFlow === "true"){
+          localStorage.removeItem("auth");
+          router.push("/dashboard");
+          return;
+        }  
+
         const data = localStorage.getItem("configData");
         const onboardingConfig = data ? JSON.parse(data) : null;
     

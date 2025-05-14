@@ -1105,7 +1105,7 @@ export default function WidgetCard({
           <Button
             className="bg-emerald-500 hover:bg-emerald-600 text-white flex items-center gap-1"
             onClick={handleFinishSetup}
-            disabled={isButtonDisabled()}
+            // disabled={isButtonDisabled()}
           >
             Finish Setup <ArrowRight className="h-4 w-4" />
           </Button>

@@ -3,6 +3,7 @@ import { ThemeProvider } from "next-themes"
 import "./globals.css"
 import Navbar from "@/components/ui/navbar"
 import { Lexend } from 'next/font/google';
+import { AuthProvider } from "@/contexts/AuthContext";
 
 const lexend = Lexend({
   subsets: ['latin'],
@@ -22,10 +23,12 @@ export default function RootLayout({
       </head>
       <body>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <Navbar />
-          <ProjectProvider>
-            {children}
-          </ProjectProvider>
+          <AuthProvider>
+            <Navbar />
+            <ProjectProvider>
+              {children}
+            </ProjectProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>
