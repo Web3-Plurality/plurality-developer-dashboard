@@ -69,7 +69,9 @@ export default function WidgetCard({
   questions,
   setQuestions,
   appName,
-  setAppName
+  setAppName,
+  currentQuestionIndex,
+  setCurrentQuestionIndex
 }) {
   const [uploadedFile, setUploadedFile] = useState({ light: null, dark: null })
   const fileInputRef = useRef({})
@@ -149,15 +151,14 @@ export default function WidgetCard({
   //   setQuestions((prev) => [...prev, newQuestion]);
   // };
 
-
   // In WidgetCard component
   const handleAddQuestion = (type: QuestionType) => {
-    if (questions.length == 3) return;
-    const id = Date.now();
-    let newQuestion: Question;
+    if (questions.length == 3) return
+    const id = Date.now()
+    let newQuestion: Question
 
     if (type === "SIMPLE_QUESTION") {
-      newQuestion = { id, type, mainQuestion: "", supportingText: "" };
+      newQuestion = { id, type, mainQuestion: "", supportingText: "" }
     } else if (type === "MULTICHOICE_QUESTION") {
       newQuestion = {
         id,
@@ -167,7 +168,7 @@ export default function WidgetCard({
           { id: 2, text: "Option 2" },
           { id: 3, text: "Option 3" },
         ],
-      };
+      }
     } else {
       // CATEGORY_QUESTION with proper structure
       newQuestion = {
@@ -175,19 +176,28 @@ export default function WidgetCard({
         type: "CATEGORY_QUESTION",
         mainQuestion: "",
         supportingText: "",
-        categories: [{
-          id: Date.now() + 1,
-          name: "Category 1",
-          tags: [
-            { id: Date.now() + 2, text: "Tag 1" },
-            { id: Date.now() + 3, text: "Tag 2" },
-          ],
-        }],
-      };
+        categories: [
+          {
+            id: Date.now() + 1,
+            name: "Category 1",
+            tags: [
+              { id: Date.now() + 2, text: "Tag 1" },
+              { id: Date.now() + 3, text: "Tag 2" },
+            ],
+          },
+        ],
+      }
     }
 
-    setQuestions((prev) => [...prev, newQuestion]);
-  };
+    setQuestions((prev) => [...prev, newQuestion])
+    setCurrentQuestionIndex((prev) => {
+      if(questions.length === 0){
+        return 1
+      }else{
+        return Math.min(questions.length, prev + 1)
+      }
+    })
+  }
 
   const updateQuestion = (id: number, updatedFields: Partial<Question>) => {
     setQuestions((prev) => prev.map((q) => (q.id === id ? { ...q, ...updatedFields } : q)))
@@ -235,8 +245,6 @@ export default function WidgetCard({
     )
   }
 
-
-
   // In your WidgetCard component
 
   // Add a new category with default tags
@@ -245,9 +253,9 @@ export default function WidgetCard({
       prev.map((q) => {
         if (q.id === questionId && q.type === "CATEGORY_QUESTION") {
           // ✅ Check if category limit is reached
-          if (q.categories.length >= 3) return q;
+          if (q.categories.length >= 3) return q
 
-          const newId = Date.now();
+          const newId = Date.now()
           return {
             ...q,
             categories: [
@@ -261,13 +269,12 @@ export default function WidgetCard({
                 ],
               },
             ],
-          };
+          }
         }
-        return q;
-      })
-    );
-  };
-
+        return q
+      }),
+    )
+  }
 
   // Update a category name
   const updateCategoryName = (questionId: number, categoryId: number, newName: string) => {
@@ -276,15 +283,13 @@ export default function WidgetCard({
         if (q.id === questionId && q.type === "CATEGORY_QUESTION") {
           return {
             ...q,
-            categories: q.categories.map((cat) =>
-              cat.id === categoryId ? { ...cat, name: newName } : cat
-            ),
-          };
+            categories: q.categories.map((cat) => (cat.id === categoryId ? { ...cat, name: newName } : cat)),
+          }
         }
-        return q;
-      })
-    );
-  };
+        return q
+      }),
+    )
+  }
 
   // Add a tag to a specific category
   const addTag = (questionId: number, categoryId: number) => {
@@ -296,7 +301,7 @@ export default function WidgetCard({
             categories: q.categories.map((cat) => {
               if (cat.id === categoryId) {
                 // Prevent adding more than 8 tags
-                if (cat.tags.length >= 8) return cat;
+                if (cat.tags.length >= 8) return cat
 
                 return {
                   ...cat,
@@ -307,17 +312,16 @@ export default function WidgetCard({
                       text: `Tag ${cat.tags.length + 1}`,
                     },
                   ],
-                };
+                }
               }
-              return cat;
+              return cat
             }),
-          };
+          }
         }
-        return q;
-      })
-    );
-  };
-
+        return q
+      }),
+    )
+  }
 
   // Update a tag's text
   const updateTag = (questionId: number, categoryId: number, tagId: number, text: string) => {
@@ -329,19 +333,17 @@ export default function WidgetCard({
             categories: q.categories.map((cat) =>
               cat.id === categoryId
                 ? {
-                  ...cat,
-                  tags: cat.tags.map((tag) =>
-                    tag.id === tagId ? { ...tag, text } : tag
-                  ),
-                }
-                : cat
+                    ...cat,
+                    tags: cat.tags.map((tag) => (tag.id === tagId ? { ...tag, text } : tag)),
+                  }
+                : cat,
             ),
-          };
+          }
         }
-        return q;
-      })
-    );
-  };
+        return q
+      }),
+    )
+  }
 
   // Remove a tag from a category
   const removeTag = (questionId: number, categoryId: number, tagId: number) => {
@@ -353,42 +355,45 @@ export default function WidgetCard({
             categories: q.categories.map((cat) =>
               cat.id === categoryId
                 ? {
-                  ...cat,
-                  tags: cat.tags.filter((tag) => tag.id !== tagId),
-                }
-                : cat
+                    ...cat,
+                    tags: cat.tags.filter((tag) => tag.id !== tagId),
+                  }
+                : cat,
             ),
-          };
+          }
         }
-        return q;
-      })
-    );
-  };
+        return q
+      }),
+    )
+  }
 
   // Remove a category (and all its tags)
   const removeCategory = (questionId: number, categoryId: number) => {
     setQuestions((prev) =>
       prev.map((q) => {
         if (q.id === questionId && q.type === "CATEGORY_QUESTION") {
-          const filteredCategories = q.categories.filter((cat) => cat.id !== categoryId);
+          const filteredCategories = q.categories.filter((cat) => cat.id !== categoryId)
           return {
             ...q,
-            categories: filteredCategories.length > 0 ? filteredCategories : [
-              {
-                id: Date.now(),
-                name: "New Category",
-                tags: [
-                  { id: Date.now() + 1, text: "Tag 1" },
-                  { id: Date.now() + 2, text: "Tag 2" },
-                ],
-              },
-            ],
-          };
+            categories:
+              filteredCategories.length > 0
+                ? filteredCategories
+                : [
+                    {
+                      id: Date.now(),
+                      name: "New Category",
+                      tags: [
+                        { id: Date.now() + 1, text: "Tag 1" },
+                        { id: Date.now() + 2, text: "Tag 2" },
+                      ],
+                    },
+                  ],
+          }
         }
-        return q;
-      })
-    );
-  };
+        return q
+      }),
+    )
+  }
 
   function removeQuestion(questionId: number) {
     setQuestions((prev) => prev.filter((q) => q.id !== questionId))
@@ -584,14 +589,17 @@ export default function WidgetCard({
         if (updatedProfilesWithCustom.length > 0) {
           setSelectedProfileType(updatedProfilesWithCustom[0])
         }
-
-        console.log("universalProfiles", updatedProfiles[0])
-        // Don't log selectedProfileType here - it won't reflect the new value yet
       }
     }
     getUniversalProfiles()
-    // Don't log profileTypes here - it will be empty on first render
   }, [])
+
+  useEffect(() => {
+    // Reset to first step when questions are added/removed
+    if (questions.length > 0 &&  currentQuestionIndex >= questions.length) {
+       setCurrentQuestionIndex(Math.max(0, questions.length - 1))
+    }
+  }, [questions.length,  currentQuestionIndex])
 
   const sections = [
     {
@@ -751,12 +759,11 @@ export default function WidgetCard({
                 </label>
               </div>
             </div>
-            <div className="flex items-center gap-3 mt-7 mb-2 p-1 border rounded-md" style={{ backgroundColor: 'rgba(0, 206, 186, 0.15)' }}>
-              <img
-                src="/light-icon.png"
-                alt="authentication-tips"
-                className="w-4 h-4 shrink-0"
-              />
+            <div
+              className="flex items-center gap-3 mt-7 mb-2 p-1 border rounded-md"
+              style={{ backgroundColor: "rgba(0, 206, 186, 0.15)" }}
+            >
+              <img src="/light-icon.png" alt="authentication-tips" className="w-4 h-4 shrink-0" />
               <span className="text-xs text-gray-700">
                 Pro tip: If your users are non-technical, stick to just Email/Gmail
               </span>
@@ -827,7 +834,7 @@ export default function WidgetCard({
                     placeholder="Enter Description"
                     value={profileDescription}
                     onChange={(e) => {
-                      if(e.target.value.length <= 70) {
+                      if (e.target.value.length <= 70) {
                         setProfileDescription(e.target.value)
                       }
                     }}
@@ -861,87 +868,142 @@ export default function WidgetCard({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="SIMPLE_QUESTION">Simple Question</SelectItem>
-                      <SelectItem value="MULTICHOICE_QUESTION">MultiChoice Question</SelectItem>
-                      <SelectItem value="CATEGORY_QUESTION">Category Question</SelectItem>
+                      <SelectItem value="MULTICHOICE_QUESTION">Multiple Choice (Single Answer) </SelectItem>
+                      <SelectItem value="CATEGORY_QUESTION">Multiple Choice (Multiple Answers)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-                {questionType && <Button
-                  size="icon"
-                  variant="ghost"
-                  className="ml-2 rounded-full bg-gray-100"
-                  onClick={() => handleAddQuestion(questionType as QuestionType)}
-                >
-                  <Plus className="h-4 w-4" />
-                </Button>}
+                {questionType && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="ml-2 rounded-full bg-gray-100"
+                    onClick={() => handleAddQuestion(questionType as QuestionType)}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                )}
               </div>
 
-              <div className="space-y-3">
-                {questions.map((question) => (
-                  <div key={question.id} className="relative">
-                    <div className="absolute top-2 right-2 z-10">
+              <div className="space-y-4">
+                {questions.length > 0 ? (
+                  <div className="border rounded-md overflow-hidden">
+                    {/* Stepper Header */}
+                    <div className="flex border-b bg-gray-50">
+                      {questions.map((question, index) => (
+                        <button
+                          key={`step-${question.id}`}
+                          className={`flex-1 py-2 text-sm font-medium border-b-2 ${
+                            index ===  currentQuestionIndex
+                              ? "border-teal-500 text-teal-600"
+                              : "border-transparent text-gray-500 hover:text-gray-700"
+                          }`}
+                          onClick={() =>  setCurrentQuestionIndex(index)}
+                        >
+                          Question {index + 1}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Current Question */}
+                    <div className="p-4 relative">
+                      <div className="absolute top-2 right-2 z-10">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 rounded-full bg-red-100 hover:bg-red-100"
+                          onClick={() => removeQuestion(questions[ currentQuestionIndex].id)}
+                        >
+                          <X className="h-4 w-4 text-red-500" />
+                        </Button>
+                      </div>
+
+                      {questions[currentQuestionIndex]?.type === "SIMPLE_QUESTION" ? (
+                        <SimpleQuestion
+                          key={questions[ currentQuestionIndex].id}
+                          mainQuestion={questions[ currentQuestionIndex].mainQuestion}
+                          supportingText={questions[ currentQuestionIndex].supportingText}
+                          setMainQuestion={(val) => updateQuestion(questions[ currentQuestionIndex].id, { mainQuestion: val })}
+                          setSupportingText={(val) =>
+                            updateQuestion(questions[ currentQuestionIndex].id, { supportingText: val })
+                          }
+                        />
+                      ) : questions[currentQuestionIndex]?.type === "MULTICHOICE_QUESTION" ? (
+                        <MultiChoiceQuestion
+                          key={questions[ currentQuestionIndex].id}
+                          choiceOptions={questions[ currentQuestionIndex].choiceOptions}
+                          updateOption={(id, text) => updateChoiceOption(questions[ currentQuestionIndex].id, id, text)}
+                          addOption={() => addChoiceOption(questions[ currentQuestionIndex].id)}
+                          removeOption={(id) => removeChoiceOption(questions[ currentQuestionIndex].id, id)}
+                          mainQuestion={questions[ currentQuestionIndex].mainQuestion}
+                          supportingText={questions[ currentQuestionIndex].supportingText}
+                          setMainQuestion={(val) => updateQuestion(questions[ currentQuestionIndex].id, { mainQuestion: val })}
+                          setSupportingText={(val) =>
+                            updateQuestion(questions[ currentQuestionIndex].id, { supportingText: val })
+                          }
+                        />
+                      ) : questions[currentQuestionIndex]?.type === "CATEGORY_QUESTION" ? (
+                        <TagSelectionQuestion
+                          key={questions[ currentQuestionIndex].id}
+                          mainQuestion={questions[ currentQuestionIndex].mainQuestion}
+                          supportingText={questions[ currentQuestionIndex].supportingText}
+                          setMainQuestion={(val) => updateQuestion(questions[ currentQuestionIndex].id, { mainQuestion: val })}
+                          setSupportingText={(val) =>
+                            updateQuestion(questions[ currentQuestionIndex].id, { supportingText: val })
+                          }
+                          categories={questions[ currentQuestionIndex].categories}
+                          addCategory={() => addCategory(questions[ currentQuestionIndex].id)}
+                          updateCategoryName={(categoryId, newName) =>
+                            updateCategoryName(questions[ currentQuestionIndex].id, categoryId, newName)
+                          }
+                          addTag={(categoryId) => addTag(questions[ currentQuestionIndex].id, categoryId)}
+                          updateTag={(categoryId, tagId, text) =>
+                            updateTag(questions[ currentQuestionIndex].id, categoryId, tagId, text)
+                          }
+                          removeTag={(categoryId, tagId) => removeTag(questions[ currentQuestionIndex].id, categoryId, tagId)}
+                          removeCategory={(categoryId) => removeCategory(questions[ currentQuestionIndex].id, categoryId)}
+                        />
+                      ) : null}
+                    </div>
+
+                    {/* Stepper Navigation */}
+                    <div className="flex justify-between p-3 bg-gray-50 border-t">
                       <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6 rounded-full hover:bg-red-100"
-                        onClick={() => removeQuestion(question.id)}
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>  setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))}
+                        disabled={ currentQuestionIndex === 0}
                       >
-                        <X className="h-4 w-4 text-red-500" />
+                        Previous
+                      </Button>
+                      <div className="text-sm text-gray-500">
+                        { currentQuestionIndex + 1} of {questions.length}
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>  setCurrentQuestionIndex((prev) => Math.min(questions.length - 1, prev + 1))}
+                        disabled={ currentQuestionIndex === questions.length - 1}
+                      >
+                        Next
                       </Button>
                     </div>
-                    {question.type === "SIMPLE_QUESTION" ? (
-                      <SimpleQuestion
-                        key={question.id}
-                        mainQuestion={question.mainQuestion}
-                        supportingText={question.supportingText}
-                        setMainQuestion={(val) => updateQuestion(question.id, { mainQuestion: val })}
-                        setSupportingText={(val) => updateQuestion(question.id, { supportingText: val })}
-                      />
-                    ) : question.type === "MULTICHOICE_QUESTION" ? (
-                      <MultiChoiceQuestion
-                        key={question.id}
-                        choiceOptions={question.choiceOptions}
-                        updateOption={(id, text) => updateChoiceOption(question.id, id, text)}
-                        addOption={() => addChoiceOption(question.id)}
-                        removeOption={(id) => removeChoiceOption(question.id, id)}
-                        mainQuestion={question.mainQuestion}
-                        supportingText={question.supportingText}
-                        setMainQuestion={(val) => updateQuestion(question.id, { mainQuestion: val })}
-                        setSupportingText={(val) => updateQuestion(question.id, { supportingText: val })}
-                      />
-                    ) : question.type === "CATEGORY_QUESTION" ? (
-                      <TagSelectionQuestion
-                        key={question.id}
-                        mainQuestion={question.mainQuestion}
-                        supportingText={question.supportingText}
-                        setMainQuestion={(val) => updateQuestion(question.id, { mainQuestion: val })}
-                        setSupportingText={(val) => updateQuestion(question.id, { supportingText: val })}
-                        categories={question.categories}
-                        addCategory={() => addCategory(question.id)}
-                        updateCategoryName={(categoryId, newName) =>
-                          updateCategoryName(question.id, categoryId, newName)
-                        }
-                        addTag={(categoryId) => addTag(question.id, categoryId)}
-                        updateTag={(categoryId, tagId, text) =>
-                          updateTag(question.id, categoryId, tagId, text)
-                        }
-                        removeTag={(categoryId, tagId) =>
-                          removeTag(question.id, categoryId, tagId)
-                        }
-                        removeCategory={(categoryId) =>
-                          removeCategory(question.id, categoryId)
-                        }
-                      />
-                    ) : null}
                   </div>
-                ))}
+                ) : (
+                  <div className="text-center p-6 border border-dashed rounded-md text-gray-500">
+                    No questions added yet. Add your first question above.
+                  </div>
+                )}
               </div>
 
               {/* Pro Tip */}
-              <div className="flex items-center justify-start gap-2 p-2 rounded-md text-sm" style={{ backgroundColor: 'rgba(0, 206, 186, 0.15)' }}>
+              <div
+                className="flex items-center justify-start gap-2 p-2 rounded-md text-sm"
+                style={{ backgroundColor: "rgba(0, 206, 186, 0.15)" }}
+              >
                 <img src="/light-icon.png" alt="" />
-                <span className="text-xs mt-[3px]">Pro tip: Less is more. Limit questions to max 3 to reduce
-                friction
+                <span className="text-xs mt-[3px]">
+                  Pro tip: Less is more. Limit questions to max 3 to reduce friction
                 </span>
               </div>
             </>
@@ -987,23 +1049,16 @@ export default function WidgetCard({
           <div>
             <h3 className="text-sm font-medium mb-1">App URLs</h3>
             <p className="text-xs text-gray-500 mb-3">
-              Add the domains/URLs (not full paths) that will host this widget
-              (e.g., <code>https://mywebsite.com</code>, <code>https://app.com</code>).
+              Add the domains/URLs (not full paths) that will host this widget (e.g., <code>https://mywebsite.com</code>
+              , <code>https://app.com</code>).
             </p>
 
             {/* Existing URLs List */}
             <div className="space-y-2">
               {urls.map((url, index) => (
                 <div key={index} className="flex items-center gap-2">
-                  <div className="flex-1 p-2 bg-gray-50 text-sm rounded border border-gray-200">
-                    {url}
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8"
-                    onClick={() => removeUrl(url)}
-                  >
+                  <div className="flex-1 p-2 bg-gray-50 text-sm rounded border border-gray-200">{url}</div>
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => removeUrl(url)}>
                     <X className="h-4 w-4" />
                   </Button>
                 </div>
@@ -1044,22 +1099,25 @@ export default function WidgetCard({
           </div>
         </div>
       ),
-    }
-
+    },
   ]
 
   const isButtonDisabled = () => {
-    if(!customizationData.general.icon.light) return true;
-    if(!urls.length) return true;
-    if(!appName || appName == "<app_name_here>") return true;
+    if (!customizationData.general.icon.light) return true
+    if (!urls.length) return true
+    if (!appName || appName == "<app_name_here>") return true
 
-    if(selectedProfileType?.id == "custom" && 
-      ((!profileName || profileName == "<profile_name>") || 
-      (!profileDescription || profileDescription == "Your custom profile description here") ||
-      !selectedProfileType?.platforms?.length)
-    ) return true;
+    if (
+      selectedProfileType?.id == "custom" &&
+      (!profileName ||
+        profileName == "<profile_name>" ||
+        !profileDescription ||
+        profileDescription == "Your custom profile description here" ||
+        !selectedProfileType?.platforms?.length)
+    )
+      return true
 
-    if(enableOnboarding && questions.length == 0) return true;
+    if (enableOnboarding && questions.length == 0) return true
   }
 
   return (
@@ -1073,7 +1131,10 @@ export default function WidgetCard({
           </p>
           {sections.map((section) => (
             <div key={section.id} className="mb-4 border-b border-gray-200 last:border-b-0 pb-4 last:pb-0">
-              <button onClick={() => toggleSection(section.id)} className="w-full flex items-center justify-between py-2">
+              <button
+                onClick={() => toggleSection(section.id)}
+                className="w-full flex items-center justify-between py-2"
+              >
                 <span className="font-medium text-left">{section.title}</span>
                 {expandedSection === section.id ? (
                   <ChevronUp className="h-5 w-5 text-gray-500" />
@@ -1112,6 +1173,5 @@ export default function WidgetCard({
         </div>
       </div>
     </div>
-
   )
 }

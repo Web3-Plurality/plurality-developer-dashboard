@@ -56,6 +56,7 @@ export default function DashboardPage() {
   const [clientApps, setClientApps] = useState<ClientApp[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
   const [projectName, setProjectName] = useState("");
   const [projectWebsite, setProjectWebsite] = useState("");
   const [expandedSection, setExpandedSection] = useState("customize")
@@ -283,8 +284,6 @@ if (error) {
   return <div className="flex justify-center items-center h-screen text-red-500">{error}</div>
 }
 
-console.log("Urls: ", urls)
-
 return (
   <div className="mx-auto flex justify-around items-center mt-4">
     <WidgetCard
@@ -307,6 +306,8 @@ return (
       setQuestions={setQuestions}
       appName={appName}
       setAppName={setAppName}
+      currentQuestionIndex={currentQuestionIndex}
+      setCurrentQuestionIndex={setCurrentQuestionIndex}
     />
     <ClientInterface
       customizationData={customizationData}
@@ -316,6 +317,8 @@ return (
       profileDescription={profileDescription}
       questions={questions}
       appName={appName}
+      currentQuestionIndex={currentQuestionIndex}
+      setCurrentQuestionIndex={setCurrentQuestionIndex}
     />
   </div>
 

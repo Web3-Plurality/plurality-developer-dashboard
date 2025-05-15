@@ -13,8 +13,10 @@ export default function ClientInterface({
   profileDescription,
   questions,
   appName,
+  currentQuestionIndex,
+  setCurrentQuestionIndex
 }) {
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
+  
   const { general, authOptions } = customizationData;
   const isDark = general.theme === "dark";
 

@@ -19,7 +19,7 @@ export default function Navbar() {
     if (token) {
       logout()
     } else {
-      localStorage.setItem("auth", "login")
+      localStorage.setItem("auth", "true")
       window.location.href = "/auth"
     }
   }
