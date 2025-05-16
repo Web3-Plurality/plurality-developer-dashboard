@@ -81,84 +81,89 @@ export default function AppCard({ app, onEdit }: { app: ClientApp, onEdit: () =>
 
 
   return (
-    <Card className="transition-transform duration-300 ease-in-out transform hover:scale-105 hover:shadow-xl shadow-md rounded-lg border border-gray-200">
+    <Card className="flex flex-col min-h-[350px] transition-transform duration-300 ease-in-out transform hover:scale-105 hover:shadow-xl shadow-md rounded-lg border border-gray-200">
       <CardHeader>
         <div className="flex justify-between items-center">
           <div className="flex flex-col">
             <CardTitle className="text-lg font-bold text-gray-800">{app.profileName}</CardTitle>
             <span className="text-sm text-gray-500">{app.appName}</span>
           </div>
-          {/* <div className="p-2 border-2  rounded-md shadow-sm shadow-gray-200 cursor-pointer" onClick={onEdit}>
+          <div className="p-2 border-2  rounded-md shadow-sm shadow-gray-200 cursor-pointer" onClick={onEdit}>
             <MdModeEdit size={20} />
-          </div> */}
+          </div>
 
         </div>
       </CardHeader>
-      <CardContent>
-
-        {app?.logos?.light && (
-          <img
-            src={app?.logos?.light || "/placeholder.svg"}
-            alt={`${app.profileName} logo`}
-            className="w-16 h-16 object-cover mb-4 rounded-lg shadow-sm"
-          />
-        )}
-        {/* <p className="text-gray-600 text-sm mb-2">{app.profileDescription}</p> */}
-
-        {/* Stream ID */}
-        <p
-          onClick={() => copyToClipboard(app.streamId, "stream")}
-          className="text-sm text-gray-500 mb-2 flex items-center gap-2 cursor-pointer hover:text-gray-700 transition-colors"
-        >
-          Stream Id: {ShortenId(app.streamId)}
-          <IoCopyOutline className="ml-auto" />
-          {copiedStreamId && <span className="text-green-500 text-xs">Copied!</span>}
-        </p>
-
-        {/* Client App ID */}
-        <p
-          onClick={() => copyToClipboard(app.id, "appId")}
-          className="text-sm text-gray-500 mb-2 flex items-center gap-2 cursor-pointer hover:text-gray-700 transition-colors"
-        >
-          Client App Id: {ShortenId(app.id)}
-          <IoCopyOutline className="ml-auto" />
-          {copiedClientAppId && <span className="text-green-500 text-xs">Copied!</span>}
-        </p>
-
-        {/* Client App Secret */}
-        <p className="text-sm text-gray-500 mb-2 flex items-center gap-2 cursor-pointer">
-          Client App Secret: {project?.clientAppId === app.id ? ShortenId(project.clientAppSecret) : '********************'}
-          {project?.clientAppId === app.id && (
-            <IoCopyOutline
-              className="ml-auto cursor-pointer hover:text-gray-700 transition-colors"
-              onClick={() => copyToClipboard(project.clientAppSecret, "secret")}
+      <CardContent className="flex flex-col justify-between flex-1">
+        <div className="flex-1">
+          {/* TOP CONTENT */}
+          {app?.logos?.light && (
+            <img
+              src={app?.logos?.light || "/placeholder.svg"}
+              alt={`${app.profileName} logo`}
+              className="w-16 h-16 object-cover mb-4 rounded-lg shadow-sm"
             />
           )}
-          {copiedSecret && <span className="text-green-500 text-xs">Copied!</span>}
-        </p>
 
-        {project?.clientAppId === app.id && (
-          <p className="text-red-500 text-xs font-semibold">Please copy the secret, it will not be visible next time.</p>
-        )}
+          {/* Stream Id */}
+          <p
+            onClick={() => copyToClipboard(app.streamId, "stream")}
+            className="text-sm text-gray-500 mb-2 flex items-center gap-2 cursor-pointer hover:text-gray-700 transition-colors"
+          >
+            Stream Id: {ShortenId(app.streamId)}
+            <IoCopyOutline className="ml-auto" />
+            {copiedStreamId && <span className="text-green-500 text-xs">Copied!</span>}
+          </p>
 
-        {/* App URLs */}
-        <div className="mt-3 h-24 overflow-y-auto">
-          <h4 className="font-semibold">App URLs:</h4>
-          <ul className="list-disc list-inside text-sm  text-gray-600">
-            {JSON.parse(app.domains).map((url, index) => (
-              <li key={index} className="hover:text-gray-800 transition-colors">{url}</li>
-            ))}
-          </ul>
+          {/* Client App ID */}
+          <p
+            onClick={() => copyToClipboard(app.id, "appId")}
+            className="text-sm text-gray-500 mb-2 flex items-center gap-2 cursor-pointer hover:text-gray-700 transition-colors"
+          >
+            Client App Id: {ShortenId(app.id)}
+            <IoCopyOutline className="ml-auto" />
+            {copiedClientAppId && <span className="text-green-500 text-xs">Copied!</span>}
+          </p>
+
+          {/* Client App Secret */}
+          <p className="text-sm text-gray-500 mb-2 flex items-center gap-2 cursor-pointer">
+            Client App Secret: {project?.clientAppId === app.id ? ShortenId(project.clientAppSecret) : '********************'}
+            {project?.clientAppId === app.id && (
+              <IoCopyOutline
+                className="ml-auto cursor-pointer hover:text-gray-700 transition-colors"
+                onClick={() => copyToClipboard(project.clientAppSecret, "secret")}
+              />
+            )}
+            {copiedSecret && <span className="text-green-500 text-xs">Copied!</span>}
+          </p>
+
+          {project?.clientAppId === app.id && (
+            <p className="text-red-500 text-xs font-semibold">Please copy the secret, it will not be visible next time.</p>
+          )}
+
+          {/* App URLs */}
+          <div className="mt-3 max-h-24 overflow-y-auto">
+            <h4 className="font-semibold">App URLs:</h4>
+            <ul className="list-disc list-inside text-sm text-gray-600">
+              {JSON.parse(app.domains).map((url, index) => (
+                <li key={index} className="hover:text-gray-800 transition-colors">{url}</li>
+              ))}
+            </ul>
+          </div>
         </div>
 
-        {/* Rotate Secret Button */}
-        <Button
-          onClick={() => rotateSecret(app.id)}
-          className="mt-4 w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-lg transition-all"
-        >
-          {isLoading ? "Rotating Secret..." : "Rotate Secret"}
-        </Button>
+        {/* ROTATE BUTTON AT THE BOTTOM */}
+        <div className="mt-4">
+          <Button
+            onClick={() => rotateSecret(app.id)}
+            className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-lg transition-all"
+          >
+            {isLoading ? "Rotating Secret..." : "Rotate Secret"}
+          </Button>
+        </div>
       </CardContent>
+
+
     </Card>
   )
 }

@@ -1,15 +1,37 @@
 "use client";
 import { create } from "zustand";
 
+interface Logos {
+  dark: string;
+  light: string;
+}
+
+interface Authentication {
+  email: boolean;
+  gmail: boolean;
+  wallet: boolean;
+}
+
+interface OnboardingConfig {
+  questions: any[];
+  customOnboarding: boolean;
+}
+
 interface AppData {
-  logo: string | null;
+  id: string;
+  streamId: string;
+  appName: string;
+  logos: Logos;
+  authentication: Authentication;
+  onboardingConfig: OnboardingConfig;
+  links: string;
+  domains: string[];
+  incentiveType: string;
+  appType: string;
+  clientAppSecret: string;
+  showRoulette: boolean;
   profileName: string;
   profileDescription: string;
-  domains: string[];
-  streamId: string;
-  clientAppId: string;
-  clientAppSecret?: string;
-  appName: string;
 }
 
 interface AppStore {

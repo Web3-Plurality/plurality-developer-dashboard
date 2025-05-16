@@ -32,6 +32,8 @@ export default function DashboardPage() {
   // Access and update the store
   const { app, setApp } = useAppStore();
 
+ 
+
 
   const getClientApps = async () => {
     const url = `${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client`
@@ -102,8 +104,15 @@ export default function DashboardPage() {
 
   useEffect(() => {
     getClientApps()
-  }, []) //Fixed useEffect dependency issue
+  }, [])
 
+  const onEdit = (app: ClientApp) => {
+    setApp(app)
+    router.push(`/?id=${app.id}`)
+  }
+
+
+  
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-screen">
@@ -144,23 +153,10 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
-
-      <>{console.log("Client Apps => ", clientApps)}</>
-
+      
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {clientApps.map((app) => (
-          <AppCard key={app.id} app={app} onEdit={() => {
-            setApp({
-              logo: app?.logo,
-              profileName: app?.profileName,
-              profileDescription: app?.profileDescription,
-              domains: app?.domains,
-              clientAppId: app?.id,
-              streamId: app?.streamId,
-              appName: app?.appName,           
-            })
-            router.push(`/clientapp?id=${app.id}`)
-          }} />
+          <AppCard key={app.id} app={app} onEdit={() => onEdit(app)}  />
         ))}
       </div>
     </div>

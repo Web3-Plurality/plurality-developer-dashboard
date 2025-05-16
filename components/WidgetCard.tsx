@@ -16,6 +16,8 @@ import type { Option, Tag } from "./interfaces"
 import { PlatformConnection } from "./platformConnection"
 import { selectProfileType } from "@/lib/orbis-utils"
 import { convertToBase64 } from "@/lib/utils"
+import { useSearchParams } from "next/navigation"
+import { useAppStore } from "@/app/store/useAppStore"
 
 type ProfileType = {
   id: string
@@ -78,6 +80,11 @@ export default function WidgetCard({
   const [currentUrl, setCurrentUrl] = useState("")
   const [questionType, setQuestionType] = useState("")
   const [profileTypes, setProfileTypes] = useState<ProfileType[]>([])
+
+  const { app, setApp } = useAppStore(); // use for edit flow
+  const searchParams = useSearchParams();
+  const id = searchParams.get("id")
+
 
   // const handleAddQuestion = (type: QuestionType) => {
   //   if(questions.length == 3) return
@@ -191,9 +198,9 @@ export default function WidgetCard({
 
     setQuestions((prev) => [...prev, newQuestion])
     setCurrentQuestionIndex((prev) => {
-      if(questions.length === 0){
+      if (questions.length === 0) {
         return 1
-      }else{
+      } else {
         return Math.min(questions.length, prev + 1)
       }
     })
@@ -333,9 +340,9 @@ export default function WidgetCard({
             categories: q.categories.map((cat) =>
               cat.id === categoryId
                 ? {
-                    ...cat,
-                    tags: cat.tags.map((tag) => (tag.id === tagId ? { ...tag, text } : tag)),
-                  }
+                  ...cat,
+                  tags: cat.tags.map((tag) => (tag.id === tagId ? { ...tag, text } : tag)),
+                }
                 : cat,
             ),
           }
@@ -355,9 +362,9 @@ export default function WidgetCard({
             categories: q.categories.map((cat) =>
               cat.id === categoryId
                 ? {
-                    ...cat,
-                    tags: cat.tags.filter((tag) => tag.id !== tagId),
-                  }
+                  ...cat,
+                  tags: cat.tags.filter((tag) => tag.id !== tagId),
+                }
                 : cat,
             ),
           }
@@ -379,15 +386,15 @@ export default function WidgetCard({
               filteredCategories.length > 0
                 ? filteredCategories
                 : [
-                    {
-                      id: Date.now(),
-                      name: "New Category",
-                      tags: [
-                        { id: Date.now() + 1, text: "Tag 1" },
-                        { id: Date.now() + 2, text: "Tag 2" },
-                      ],
-                    },
-                  ],
+                  {
+                    id: Date.now(),
+                    name: "New Category",
+                    tags: [
+                      { id: Date.now() + 1, text: "Tag 1" },
+                      { id: Date.now() + 2, text: "Tag 2" },
+                    ],
+                  },
+                ],
           }
         }
         return q
@@ -409,6 +416,13 @@ export default function WidgetCard({
       // Convert file to base64
       const base64String = await convertToBase64(file)
       setUploadedFile((prev) => ({ ...prev, [mode]: file }))
+      setApp((prev => ({
+        ...prev,
+        logos: {
+          ...prev.logos,
+          [mode]: base64String
+        }
+      })))
       setCustomizationData((prev) => ({
         ...prev,
         general: {
@@ -550,6 +564,11 @@ export default function WidgetCard({
     }
   }
 
+  const handleManualAdd = () => {
+    if (!currentUrl.trim()) return;
+    addUrl();
+  };
+
   useEffect(() => {
     const getUniversalProfiles = async () => {
       const response = await axios.get(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app/universal-profile`)
@@ -596,10 +615,10 @@ export default function WidgetCard({
 
   useEffect(() => {
     // Reset to first step when questions are added/removed
-    if (questions.length > 0 &&  currentQuestionIndex >= questions.length) {
-       setCurrentQuestionIndex(Math.max(0, questions.length - 1))
+    if (questions.length > 0 && currentQuestionIndex >= questions.length) {
+      setCurrentQuestionIndex(Math.max(0, questions.length - 1))
     }
-  }, [questions.length,  currentQuestionIndex])
+  }, [questions.length, currentQuestionIndex])
 
   const sections = [
     {
@@ -893,12 +912,11 @@ export default function WidgetCard({
                       {questions.map((question, index) => (
                         <button
                           key={`step-${question.id}`}
-                          className={`flex-1 py-2 text-sm font-medium border-b-2 ${
-                            index ===  currentQuestionIndex
-                              ? "border-teal-500 text-teal-600"
-                              : "border-transparent text-gray-500 hover:text-gray-700"
-                          }`}
-                          onClick={() =>  setCurrentQuestionIndex(index)}
+                          className={`flex-1 py-2 text-sm font-medium border-b-2 ${index === currentQuestionIndex
+                            ? "border-teal-500 text-teal-600"
+                            : "border-transparent text-gray-500 hover:text-gray-700"
+                            }`}
+                          onClick={() => setCurrentQuestionIndex(index)}
                         >
                           Question {index + 1}
                         </button>
@@ -912,7 +930,7 @@ export default function WidgetCard({
                           variant="ghost"
                           size="icon"
                           className="h-6 w-6 rounded-full bg-red-100 hover:bg-red-100"
-                          onClick={() => removeQuestion(questions[ currentQuestionIndex].id)}
+                          onClick={() => removeQuestion(questions[currentQuestionIndex].id)}
                         >
                           <X className="h-4 w-4 text-red-500" />
                         </Button>
@@ -920,48 +938,48 @@ export default function WidgetCard({
 
                       {questions[currentQuestionIndex]?.type === "SIMPLE_QUESTION" ? (
                         <SimpleQuestion
-                          key={questions[ currentQuestionIndex].id}
-                          mainQuestion={questions[ currentQuestionIndex].mainQuestion}
-                          supportingText={questions[ currentQuestionIndex].supportingText}
-                          setMainQuestion={(val) => updateQuestion(questions[ currentQuestionIndex].id, { mainQuestion: val })}
+                          key={questions[currentQuestionIndex].id}
+                          mainQuestion={questions[currentQuestionIndex].mainQuestion}
+                          supportingText={questions[currentQuestionIndex].supportingText}
+                          setMainQuestion={(val) => updateQuestion(questions[currentQuestionIndex].id, { mainQuestion: val })}
                           setSupportingText={(val) =>
-                            updateQuestion(questions[ currentQuestionIndex].id, { supportingText: val })
+                            updateQuestion(questions[currentQuestionIndex].id, { supportingText: val })
                           }
                         />
                       ) : questions[currentQuestionIndex]?.type === "MULTICHOICE_QUESTION" ? (
                         <MultiChoiceQuestion
-                          key={questions[ currentQuestionIndex].id}
-                          choiceOptions={questions[ currentQuestionIndex].choiceOptions}
-                          updateOption={(id, text) => updateChoiceOption(questions[ currentQuestionIndex].id, id, text)}
-                          addOption={() => addChoiceOption(questions[ currentQuestionIndex].id)}
-                          removeOption={(id) => removeChoiceOption(questions[ currentQuestionIndex].id, id)}
-                          mainQuestion={questions[ currentQuestionIndex].mainQuestion}
-                          supportingText={questions[ currentQuestionIndex].supportingText}
-                          setMainQuestion={(val) => updateQuestion(questions[ currentQuestionIndex].id, { mainQuestion: val })}
+                          key={questions[currentQuestionIndex].id}
+                          choiceOptions={questions[currentQuestionIndex].choiceOptions}
+                          updateOption={(id, text) => updateChoiceOption(questions[currentQuestionIndex].id, id, text)}
+                          addOption={() => addChoiceOption(questions[currentQuestionIndex].id)}
+                          removeOption={(id) => removeChoiceOption(questions[currentQuestionIndex].id, id)}
+                          mainQuestion={questions[currentQuestionIndex].mainQuestion}
+                          supportingText={questions[currentQuestionIndex].supportingText}
+                          setMainQuestion={(val) => updateQuestion(questions[currentQuestionIndex].id, { mainQuestion: val })}
                           setSupportingText={(val) =>
-                            updateQuestion(questions[ currentQuestionIndex].id, { supportingText: val })
+                            updateQuestion(questions[currentQuestionIndex].id, { supportingText: val })
                           }
                         />
                       ) : questions[currentQuestionIndex]?.type === "CATEGORY_QUESTION" ? (
                         <TagSelectionQuestion
-                          key={questions[ currentQuestionIndex].id}
-                          mainQuestion={questions[ currentQuestionIndex].mainQuestion}
-                          supportingText={questions[ currentQuestionIndex].supportingText}
-                          setMainQuestion={(val) => updateQuestion(questions[ currentQuestionIndex].id, { mainQuestion: val })}
+                          key={questions[currentQuestionIndex].id}
+                          mainQuestion={questions[currentQuestionIndex].mainQuestion}
+                          supportingText={questions[currentQuestionIndex].supportingText}
+                          setMainQuestion={(val) => updateQuestion(questions[currentQuestionIndex].id, { mainQuestion: val })}
                           setSupportingText={(val) =>
-                            updateQuestion(questions[ currentQuestionIndex].id, { supportingText: val })
+                            updateQuestion(questions[currentQuestionIndex].id, { supportingText: val })
                           }
-                          categories={questions[ currentQuestionIndex].categories}
-                          addCategory={() => addCategory(questions[ currentQuestionIndex].id)}
+                          categories={questions[currentQuestionIndex].categories}
+                          addCategory={() => addCategory(questions[currentQuestionIndex].id)}
                           updateCategoryName={(categoryId, newName) =>
-                            updateCategoryName(questions[ currentQuestionIndex].id, categoryId, newName)
+                            updateCategoryName(questions[currentQuestionIndex].id, categoryId, newName)
                           }
-                          addTag={(categoryId) => addTag(questions[ currentQuestionIndex].id, categoryId)}
+                          addTag={(categoryId) => addTag(questions[currentQuestionIndex].id, categoryId)}
                           updateTag={(categoryId, tagId, text) =>
-                            updateTag(questions[ currentQuestionIndex].id, categoryId, tagId, text)
+                            updateTag(questions[currentQuestionIndex].id, categoryId, tagId, text)
                           }
-                          removeTag={(categoryId, tagId) => removeTag(questions[ currentQuestionIndex].id, categoryId, tagId)}
-                          removeCategory={(categoryId) => removeCategory(questions[ currentQuestionIndex].id, categoryId)}
+                          removeTag={(categoryId, tagId) => removeTag(questions[currentQuestionIndex].id, categoryId, tagId)}
+                          removeCategory={(categoryId) => removeCategory(questions[currentQuestionIndex].id, categoryId)}
                         />
                       ) : null}
                     </div>
@@ -971,19 +989,19 @@ export default function WidgetCard({
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() =>  setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))}
-                        disabled={ currentQuestionIndex === 0}
+                        onClick={() => setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))}
+                        disabled={currentQuestionIndex === 0}
                       >
                         Previous
                       </Button>
                       <div className="text-sm text-gray-500">
-                        { currentQuestionIndex + 1} of {questions.length}
+                        {currentQuestionIndex + 1} of {questions.length}
                       </div>
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() =>  setCurrentQuestionIndex((prev) => Math.min(questions.length - 1, prev + 1))}
-                        disabled={ currentQuestionIndex === questions.length - 1}
+                        onClick={() => setCurrentQuestionIndex((prev) => Math.min(questions.length - 1, prev + 1))}
+                        disabled={currentQuestionIndex === questions.length - 1}
                       >
                         Next
                       </Button>
@@ -1066,7 +1084,7 @@ export default function WidgetCard({
             </div>
 
             {/* Add New URL Input */}
-            <div className="flex items-center gap-2 mt-4">
+            {urls.length < 3 && <div className="flex items-center gap-2 mt-4">
               <Input
                 type="url"
                 placeholder="Enter new URL"
@@ -1078,24 +1096,14 @@ export default function WidgetCard({
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8"
-                onClick={() => setCurrentUrl("")}
+                className="h-8 w-8 text-teal-500 hover:text-teal-600 hover:bg-teal-50 flex items-center gap-1"
+                onClick={handleManualAdd}
                 disabled={!currentUrl.trim()}
               >
-                <X className="h-4 w-4" />
+                Add
               </Button>
-            </div>
 
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-teal-500 hover:text-teal-600 hover:bg-teal-50 flex items-center gap-1 mt-2"
-              onClick={addUrl}
-              disabled={!currentUrl.trim()}
-            >
-              <Plus className="h-4 w-4" />
-              Add URL
-            </Button>
+            </div>}
           </div>
         </div>
       ),

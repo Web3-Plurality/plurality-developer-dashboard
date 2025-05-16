@@ -30,13 +30,13 @@ const orbisdb = new OrbisDB({
         })
         .context(process.env.NEXT_PUBLIC_PLURALITY_CONTEXT || '');
         const query = selectStatement.build()
-        console.log("Query that will be run", query)
+        // console.log("Query that will be run", query)
         const result= await selectStatement.run();
-        console.log(result);
+        // console.log(result);
         // columns: Array<string>
         // rows: Array<T | Record<string, any>>
         const { columns, rows } = result
-        console.log({ columns, rows });
+        // console.log({ columns, rows });
         return { columns, rows };
     }
     catch (error) {

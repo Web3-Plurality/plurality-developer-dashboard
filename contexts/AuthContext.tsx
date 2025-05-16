@@ -27,7 +27,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }
 
   const logout = () => {
-    localStorage.removeItem("stytchToken")
+    localStorage.clear()
     setToken(null)
     window.location.href = "/"
   }
