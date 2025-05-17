@@ -85,6 +85,7 @@ export default function OTPPage() {
               "Content-Type": "application/json",
               "Authorization": `Bearer ${response.data.stytchToken}`,
             },
+            validateStatus: () => true,
           }
         );
     
@@ -95,7 +96,12 @@ export default function OTPPage() {
             clientAppSecret: response1.data.data.clientAppSecret,
           });
           router.push("/dashboard");
-        } else {
+        } else if (response.status === 401) {
+          localStorage.clear();
+          localStorage.setItem("configData", JSON.stringify(data));
+          router.push("/auth");
+        }
+         else {
           alert("Failed to create client app.");
         }
       } else {

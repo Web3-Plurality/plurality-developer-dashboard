@@ -5,12 +5,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { X } from "lucide-react";
 
 // Define ProfileType interface
-interface ProfileType {
-  id: string;
-  label: string;
-  streamId?: string;
-  platforms?: any[];
+type ProfileType = {
+  platforms?: any[]
+  profileDetails: {
+    id: string
+    label: string
+    streamId?: string
+    profileName: string
+    profileDescription: string
+  }
 }
+
 
 // TODO we need to refactor this
 // const platformTags: Record<string, string[]> = {
@@ -70,7 +75,7 @@ export const PlatformConnection: React.FC<PlatformConnectionProps> = ({
             className="text-sm px-2 py-1 opacity-70 flex items-center"
           >
             {tag}
-            {selectedProfileType?.id === "custom" && (
+            {selectedProfileType?.profileDetails?.id === "custom" && (
               <X
                 size={14}
                 className="ml-1 cursor-pointer"
@@ -85,9 +90,9 @@ export const PlatformConnection: React.FC<PlatformConnectionProps> = ({
 
   return (
     <div className="space-y-4">
-      {selectedProfileType?.id !== "custom" ?
+      {selectedProfileType?.profileDetails?.id !== "custom" ?
       <div className="flex gap-2 flex-wrap">
-       You are all set for <b>{selectedProfileType?.label}</b> Profile
+       You are all set for <b>{selectedProfileType?.profileDetails?.label}</b> Profile
       </div>
 
       : (

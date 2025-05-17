@@ -21,12 +21,15 @@ interface ClientApp {
 }
 
 type ProfileType = {
-  id: string;
-  label: string;
-  streamId?: string;
-  platforms?: any[];
+  platforms?: any[]
+  profileDetails: {
+    id: string
+    label: string
+    streamId?: string
+    profileName: string
+    profileDescription: string
+  }
 }
-
 type SimpleQuestionType = {
   id: number
   type: "SIMPLE_QUESTION"
@@ -125,8 +128,8 @@ export default function DashboardPage() {
       const data = {
         profileName,
         profileDescription,
-        isUniversalProfileSelected: selectedProfileType?.id !== "custom",
-        universalProfileName: selectedProfileType?.id,
+        isUniversalProfileSelected: selectedProfileType?.profileDetails?.id !== "custom",
+        universalProfileName: selectedProfileType?.profileDetails.id,
         logos: {
           light: customizationData.general.icon.light,
           dark: customizationData.general.icon.dark,
@@ -137,7 +140,7 @@ export default function DashboardPage() {
         appName,
         onboardingConfig,
         platformNeeded:
-          selectedProfileType?.id === "custom"
+          selectedProfileType?.profileDetails?.id === "custom"
             ? selectedProfileType.platforms
             : [],
             ...(id && { streamId: app?.streamId }),
@@ -187,7 +190,7 @@ export default function DashboardPage() {
           });
         router.push("/dashboard");
       } else if (response.status === 401) {
-        localStorage.removeItem("stytchToken");
+        localStorage.clear();
         localStorage.setItem("configData", JSON.stringify(data));
         router.push("/auth");
       } else {
@@ -204,7 +207,6 @@ export default function DashboardPage() {
   useEffect(() => {
     // Edit flow
     if (id) {
-      console.log("ID from URL: ", app);
       setCustomizationData({
         general: {
           theme: "light",

@@ -1,11 +1,15 @@
 import React from 'react'
 import { Button } from '../ui/button'
 
-interface ProfileType {
-  id: string;
-  label: string;
-  streamId?: string;
-  platforms?: any[];
+type ProfileType = {
+  platforms?: any[]
+  profileDetails: {
+    id: string
+    label: string
+    streamId?: string
+    profileName: string
+    profileDescription: string
+  }
 }
 
 const ProfileConfig = ({
@@ -17,8 +21,8 @@ const ProfileConfig = ({
   profileName: string;
   profileDescription: string;
 }) => {
-  const title = `Welcome to Your ${selectedProfileType?.id === 'custom' ? profileName : selectedProfileType?.label} Profile!`
-  const description = `${selectedProfileType?.id === 'custom' ? profileDescription : `Earn points by connecting your ${selectedProfileType?.label} profiles.`} `
+  const title = `Welcome to Your ${selectedProfileType?.profileDetails?.id === 'custom' ? profileName : selectedProfileType?.profileDetails?.label} Profile!`
+  const description = `${selectedProfileType?.profileDetails?.id === 'custom' ? profileDescription : `Earn points by connecting your ${selectedProfileType?.profileDetails?.label} profiles.`} `
 
   return (
     <div className="flex flex-col items-center text-center mt-10">

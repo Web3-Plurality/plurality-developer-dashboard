@@ -24,11 +24,11 @@ export const TagSelectionQuestion = ({
         value={mainQuestion}
         onChange={(e) => setMainQuestion(e.target.value)}
       />
-      <Input
+      {/* <Input
         placeholder="Supporting text (optional)"
         value={supportingText}
         onChange={(e) => setSupportingText(e.target.value)}
-      />
+      /> */}
 
       <div className="space-y-4">
         {categories.map((category) => (

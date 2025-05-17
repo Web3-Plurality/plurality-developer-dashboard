@@ -85,8 +85,8 @@ export default function AppCard({ app, onEdit }: { app: ClientApp, onEdit: () =>
       <CardHeader>
         <div className="flex justify-between items-center">
           <div className="flex flex-col">
-            <CardTitle className="text-lg font-bold text-gray-800">{app.profileName}</CardTitle>
-            <span className="text-sm text-gray-500">{app.appName}</span>
+            <CardTitle className="text-lg font-bold text-gray-800">{app.appName}</CardTitle>
+            <span className="text-sm text-gray-500">{app.profileName}</span>
           </div>
           <div className="p-2 border-2  rounded-md shadow-sm shadow-gray-200 cursor-pointer" onClick={onEdit}>
             <MdModeEdit size={20} />

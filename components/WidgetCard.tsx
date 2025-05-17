@@ -20,10 +20,14 @@ import { useSearchParams } from "next/navigation"
 import { useAppStore } from "@/app/store/useAppStore"
 
 type ProfileType = {
-  id: string
-  label: string
-  streamId?: string
   platforms?: any[]
+  profileDetails: {
+    id: string
+    label: string
+    streamId?: string
+    profileName: string
+    profileDescription: string
+  }
 }
 
 type QuestionType = "SIMPLE_QUESTION" | "MULTICHOICE_QUESTION" | "CATEGORY_QUESTION"
@@ -80,6 +84,8 @@ export default function WidgetCard({
   const [currentUrl, setCurrentUrl] = useState("")
   const [questionType, setQuestionType] = useState("")
   const [profileTypes, setProfileTypes] = useState<ProfileType[]>([])
+  const [disable, setDisable] = useState(false)
+  const [customPlatformsDisable, setCustomPlatformsDisable] = useState(false)
 
   const { app, setApp } = useAppStore(); // use for edit flow
   const searchParams = useSearchParams();
@@ -572,23 +578,24 @@ export default function WidgetCard({
   useEffect(() => {
     const getUniversalProfiles = async () => {
       const response = await axios.get(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app/universal-profile`)
-      if (response?.data?.data?.universalProfiles) {
-        // Create basic profile types first without platform data
-        const universalProfiles = response?.data?.data?.universalProfiles.map((profile: any) => ({
-          id: profile.name,
-          label: toTitleCase(profile.name),
-          streamId: profile.streamId,
-          platforms: [],
-        }))
-
+      const universalProfiles = response?.data?.data?.universalProfiles
+      if (universalProfiles) {
         const updatedProfiles = await Promise.all(
           universalProfiles.map(async (profile: ProfileType) => {
             try {
               const data = await selectProfileType(profile.streamId)
+
+              const profileDetails = {
+                profileName: data?.rows?.[0]?.profile_name,
+                profileDescription: data?.rows?.[0]?.description,
+                id: data?.rows?.[0]?.profile_name,
+                label: toTitleCase(data?.rows?.[0]?.profile_name,),
+                streamId: profile.streamId,
+              }
               const platforms = data?.rows?.[0]?.platforms
                 ? JSON.parse(data.rows[0].platforms)?.map((platformObj: any) => platformObj.platform)
                 : []
-              return { ...profile, platforms }
+              return { platforms, profileDetails }
             } catch (error) {
               console.error("Error fetching platform data:", error)
               return profile
@@ -599,8 +606,17 @@ export default function WidgetCard({
         // Then we can set the profiles in state
         const updatedProfilesWithCustom = [
           ...updatedProfiles,
-          { id: "custom", label: "I want to design my own profile" },
+          {
+            profileDetails: {
+              proifileName: "custom",
+              profileDescription: "This is my custom profile",
+              id: "custom",
+              label: "I want to design my own profile"
+            }
+          },
         ]
+
+
 
         setProfileTypes(updatedProfilesWithCustom)
 
@@ -619,6 +635,39 @@ export default function WidgetCard({
       setCurrentQuestionIndex(Math.max(0, questions.length - 1))
     }
   }, [questions.length, currentQuestionIndex])
+
+
+  const getCustomAppPlatforms = async (appStreamId: string) =>{
+    const data = await selectProfileType(appStreamId)
+    const customPlatforms = data?.rows?.[0]?.platforms
+    ? JSON.parse(data.rows[0].platforms)?.map((platformObj: any) => platformObj.platform)
+    : []
+    setSelectedProfileType((prev) => ({
+      ...prev,
+      platforms: customPlatforms
+    }))
+  }
+
+  useEffect(() => {
+    if (!id) return;
+    const appStreamId = app?.streamId;
+  
+    const matchedProfile = profileTypes?.find(
+      (profile) => profile?.profileDetails?.streamId === appStreamId
+    );
+  
+    if (matchedProfile) {
+      setDisable(true);
+    } else {
+      const customProfile = profileTypes?.find(
+        (profile) => profile?.profileDetails?.id === "custom"
+      );
+      getCustomAppPlatforms(appStreamId)
+      setSelectedProfileType(customProfile);
+      setDisable(false); // Enable only "custom"
+    }
+  }, [id, profileTypes]);
+  
 
   const sections = [
     {
@@ -812,22 +861,32 @@ export default function WidgetCard({
             </div>
 
             <div className="flex flex-wrap gap-2 mb-6">
-              {profileTypes.map((type) => (
-                <Button
-                  key={type.id}
-                  variant={selectedProfileType?.id === type.id ? "default" : "outline"}
-                  className={`
-                    ${selectedProfileType?.id === type.id ? "bg-teal-500 hover:bg-teal-600 text-white" : "bg-white text-gray-700 hover:bg-gray-50"} 
-                  `}
-                  onClick={() => setSelectedProfileType(type)}
-                >
-                  {type.label}
-                </Button>
-              ))}
+              {profileTypes.map((type) => {
+                const isCustom = type.profileDetails.id === "custom";
+                const isSelected = selectedProfileType?.profileDetails?.id === type.profileDetails?.id;
+
+                return (
+                  <Button
+                    key={type.profileDetails.id}
+                    disabled={
+                      id
+                        ? disable || (!disable && type.profileDetails.id !== "custom")
+                        : false
+                    }
+                    variant={isSelected ? "default" : "outline"}
+                    className={`
+          ${isSelected ? "bg-teal-500 hover:bg-teal-600 text-white" : "bg-white text-gray-700 hover:bg-gray-50"} 
+        `}
+                    onClick={() => setSelectedProfileType(type)}
+                  >
+                    {type.profileDetails.label}
+                  </Button>
+                );
+              })}
             </div>
           </div>
 
-          {selectedProfileType?.id === "custom" && (
+          {selectedProfileType?.profileDetails?.id === "custom" && (
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-4 items-center">
                 <label htmlFor="profileName" className="text-sm font-medium">
