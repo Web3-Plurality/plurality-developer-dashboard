@@ -128,8 +128,8 @@ export default function DashboardPage() {
       const data = {
         profileName,
         profileDescription,
-        isUniversalProfileSelected: selectedProfileType?.profileDetails?.id !== "custom",
-        universalProfileName: selectedProfileType?.profileDetails.id,
+        // isUniversalProfileSelected: selectedProfileType?.profileDetails?.id !== "custom",
+        // universalProfileName: selectedProfileType?.profileDetails.id,
         logos: {
           light: customizationData.general.icon.light,
           dark: customizationData.general.icon.dark,
@@ -143,7 +143,7 @@ export default function DashboardPage() {
           selectedProfileType?.profileDetails?.id === "custom"
             ? selectedProfileType.platforms
             : [],
-            ...(id && { streamId: app?.streamId }),
+            streamId: selectedProfileType?.profileDetails.streamId,
       };
 
       const token = localStorage.getItem("stytchToken");

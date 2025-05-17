@@ -658,6 +658,8 @@ export default function WidgetCard({
   
     if (matchedProfile) {
       setDisable(true);
+      setSelectedProfileType(matchedProfile);
+      
     } else {
       const customProfile = profileTypes?.find(
         (profile) => profile?.profileDetails?.id === "custom"
