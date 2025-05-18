@@ -29,9 +29,10 @@ const orbisdb = new OrbisDB({
             stream_id: stream_id
         })
         .context(process.env.NEXT_PUBLIC_PLURALITY_CONTEXT || '');
-        const query = selectStatement.build()
+        // const query = selectStatement.build()
         // console.log("Query that will be run", query)
         const result= await selectStatement.run();
+        console.log("Result", result)
         // console.log(result);
         // columns: Array<string>
         // rows: Array<T | Record<string, any>>

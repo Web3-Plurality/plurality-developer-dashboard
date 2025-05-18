@@ -4,7 +4,6 @@ import { useState, useEffect } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import axios from "axios"
 import { Loader2 } from "lucide-react"
-import { selectProfileType } from "@/lib/orbis-utils"
 import ClientInterface from "@/components/clientInterface"
 import WidgetCard from "@/components/WidgetCard"
 import { useAppStore } from "./store/useAppStore"
@@ -14,9 +13,9 @@ interface ClientApp {
   logo: string | null
   profileName: string
   profileDescription: string
-  domains: string[],
-  id: string,
-  clientSecret: string,
+  domains: string[]
+  id: string
+  clientSecret: string
   streamId: string
 }
 
@@ -60,10 +59,10 @@ export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
-  const [projectName, setProjectName] = useState("");
-  const [projectWebsite, setProjectWebsite] = useState("");
+  const [projectName, setProjectName] = useState("")
+  const [projectWebsite, setProjectWebsite] = useState("")
   const [expandedSection, setExpandedSection] = useState("customize")
-  const { app, setApp } = useAppStore(); // use for edit flow
+  const { app, setApp } = useAppStore() // use for edit flow
   const { addProject, project } = useProjects() // use for secrt flow
 
   // 1.  CUSTOMIZATION DATA
@@ -72,14 +71,14 @@ export default function DashboardPage() {
       theme: "light",
       icon: {
         light: "",
-        dark: ""
-      }
+        dark: "",
+      },
     },
     authOptions: {
       email: false,
       gmail: true,
-      metamask: true
-    }
+      metamask: true,
+    },
   })
 
   // 2. PROFILE CONFIGURATION DATA
@@ -95,13 +94,16 @@ export default function DashboardPage() {
   const [enableOnboarding, setEnableOnboarding] = useState(false)
   const [questions, setQuestions] = useState<Question[]>([])
 
-  const searchParams = useSearchParams();
+  const searchParams = useSearchParams()
   const id = searchParams.get("id")
 
   // finish setup (API bhejna hai)
   const handleFinishSetup = async () => {
     try {
-      setIsLoading(true);
+      setIsLoading(true)
+
+      // Clear saved config when setup is finished
+      localStorage.removeItem("widgetConfig")
 
       const onboardingConfig = {
         customOnboarding: enableOnboarding,
@@ -112,18 +114,18 @@ export default function DashboardPage() {
           options:
             question.type === "MULTICHOICE_QUESTION"
               ? question.choiceOptions.map((option) => ({
-                text: option.text,
-              }))
+                  text: option.text,
+                }))
               : [],
           tagGroups:
             question.type === "CATEGORY_QUESTION"
               ? question.categories.map((category) => ({
-                category: category.name,
-                tags: category.tags?.map((tag) => tag.text) || [],
-              }))
+                  category: category.name,
+                  tags: category.tags?.map((tag) => tag.text) || [],
+                }))
               : [],
         })),
-      };
+      }
 
       const data = {
         profileName,
@@ -139,70 +141,79 @@ export default function DashboardPage() {
         domains: urls,
         appName,
         onboardingConfig,
-        platformNeeded:
-          selectedProfileType?.profileDetails?.id === "custom"
-            ? selectedProfileType.platforms
-            : [],
-            streamId: selectedProfileType?.profileDetails.streamId,
-      };
+        platformNeeded: selectedProfileType?.profileDetails?.id === "custom" ? selectedProfileType.platforms : [],
+        streamId: selectedProfileType?.profileDetails.streamId,
+      }
 
-      const token = localStorage.getItem("stytchToken");
+      const token = localStorage.getItem("stytchToken")
 
       if (!token) {
-        ;
-        localStorage.setItem("configData", JSON.stringify(data));
-        router.push("/auth");
-        return;
+        localStorage.setItem("configData", JSON.stringify(data))
+        router.push("/auth")
+        return
       }
 
-      let response;
+      let response
 
-      if(!id){
-        response = await axios.post(
-          `${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app`,
-          data,
-          {
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-            validateStatus: () => true,
-          }
-        );
-      }else{
-        response = await axios.put(
-          `${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app/${id}`,
-          data,
-          {
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-            validateStatus: () => true,
-          }
-        );
-      }
-     
-      if (response.status === 200) {
-          addProject({
-            clientAppId: response.data.data.clientAppId,
-            clientAppSecret: response.data.data.clientAppSecret,
-          });
-        router.push("/dashboard");
-      } else if (response.status === 401) {
-        localStorage.clear();
-        localStorage.setItem("configData", JSON.stringify(data));
-        router.push("/auth");
+      if (!id) {
+        response = await axios.post(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app`, data, {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          validateStatus: () => true,
+        })
       } else {
-        alert("Failed to create client app.");
+        response = await axios.put(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app/${id}`, data, {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          validateStatus: () => true,
+        })
+      }
+
+      if (response.status === 200) {
+        addProject({
+          clientAppId: response.data.data.clientAppId,
+          clientAppSecret: response.data.data.clientAppSecret,
+        })
+        router.push("/dashboard")
+      } else if (response.status === 401) {
+        localStorage.clear()
+        localStorage.setItem("configData", JSON.stringify(data))
+        router.push("/auth")
+      } else {
+        alert("Failed to create client app.")
       }
     } catch (error) {
-      console.error("Error creating client app:", error);
-      alert("An error occurred. Please try again.");
+      console.error("Error creating client app:", error)
+      alert("An error occurred. Please try again.")
     } finally {
-      setIsLoading(false);
+      setIsLoading(false)
     }
-  };
+  }
+
+  useEffect(() => {
+    // Check if there's a saved config in localStorage
+    const savedConfig = localStorage.getItem("widgetConfig")
+
+    // Only load saved config if we're not in edit mode and there's no app data
+    if (!id && !app && savedConfig) {
+      const parsedConfig = JSON.parse(savedConfig)
+
+      // Prefill all the form fields with saved data
+      setCustomizationData(parsedConfig.customizationData || customizationData)
+      setSelectedProfileType(parsedConfig.profileType || selectedProfileType)
+      setProfileName(parsedConfig.profileName || profileName)
+      setProfileDescription(parsedConfig.profileDescription || profileDescription)
+      setUrls(parsedConfig.urls || urls)
+      setAppName(parsedConfig.appName || appName)
+      setEnableOnboarding(parsedConfig.enableOnboarding || enableOnboarding)
+      setQuestions(parsedConfig.questions || questions)
+      setCurrentQuestionIndex(parsedConfig.currentQuestionIndex || currentQuestionIndex)
+    }
+  }, [id, app])
 
   useEffect(() => {
     // Edit flow
@@ -212,14 +223,14 @@ export default function DashboardPage() {
           theme: "light",
           icon: {
             light: app?.logos.light || "",
-            dark: app?.logos.dark || ""
-          }
+            dark: app?.logos.dark || "",
+          },
         },
         authOptions: {
           email: app?.authentication.email || false,
           gmail: app?.authentication.gmail || true,
-          metamask: app?.authentication.wallet || true
-        }
+          metamask: app?.authentication.wallet || true,
+        },
       })
 
       setProfileName(app?.profileName || "<profile_name>")
@@ -229,11 +240,10 @@ export default function DashboardPage() {
       setAppName(app?.appName || "<app_name_here>")
       setUrls(Array.isArray(app?.domains) ? app.domains : JSON.parse(app?.domains || "[]"))
     }
-  }, [id])
-
+  }, [id, app])
 
   const logout = () => {
-    localStorage.clear();
+    localStorage.clear()
     router.push("/")
   }
 
@@ -286,7 +296,5 @@ export default function DashboardPage() {
         setCurrentQuestionIndex={setCurrentQuestionIndex}
       />
     </div>
-
   )
 }
-

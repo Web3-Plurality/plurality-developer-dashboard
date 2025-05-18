@@ -30,6 +30,11 @@ type ProfileType = {
   }
 }
 
+type UniversalProfile = {
+  name: string
+  streamId: string
+}
+
 type QuestionType = "SIMPLE_QUESTION" | "MULTICHOICE_QUESTION" | "CATEGORY_QUESTION"
 
 type SimpleQuestionType = {
@@ -69,7 +74,7 @@ export default function WidgetCard({
   setProfileDescription,
   urls,
   setUrls,
-  handleFinishSetup,
+  handleFinishSetup: handleFinishSetupProp,
   enableOnboarding,
   setEnableOnboarding,
   questions,
@@ -77,7 +82,7 @@ export default function WidgetCard({
   appName,
   setAppName,
   currentQuestionIndex,
-  setCurrentQuestionIndex
+  setCurrentQuestionIndex,
 }) {
   const [uploadedFile, setUploadedFile] = useState({ light: null, dark: null })
   const fileInputRef = useRef({})
@@ -86,85 +91,13 @@ export default function WidgetCard({
   const [profileTypes, setProfileTypes] = useState<ProfileType[]>([])
   const [disable, setDisable] = useState(false)
   const [customPlatformsDisable, setCustomPlatformsDisable] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+  const [isReturningUser, setIsReturningUser] = useState(false)
 
-  const { app, setApp } = useAppStore(); // use for edit flow
-  const searchParams = useSearchParams();
+  const { app, setApp } = useAppStore() // use for edit flow
+  const searchParams = useSearchParams()
   const id = searchParams.get("id")
 
-
-  // const handleAddQuestion = (type: QuestionType) => {
-  //   if(questions.length == 3) return
-  //   const id = Date.now()
-  //   let newQuestion: Question
-  //   if (type === "SIMPLE_QUESTION") {
-  //     newQuestion = { id, type, mainQuestion: "", supportingText: "" }
-  //   } else if (type === "MULTICHOICE_QUESTION") {
-  //     newQuestion = {
-  //       id,
-  //       type,
-  //       choiceOptions: [
-  //         { id: 1, text: "Option 1" },
-  //         { id: 2, text: "Option 2" },
-  //         { id: 3, text: "Option 3" },
-  //       ],
-  //     }
-  //   } else {
-  //     // tags
-  //     newQuestion = {
-  //       id,
-  //       type,
-  //       mainQuestion: "",
-  //       supportingText: "",
-  //       categories: [{ id: 1, name: "Category 1" }],
-  //       tags: [
-  //         { id: 1, text: "Tag 1" },
-  //         { id: 2, text: "Tag 2" },
-  //         { id: 3, text: "Tag 3" },
-  //       ],
-  //     }
-  //   }
-  //   setQuestions((prev) => [...prev, newQuestion])
-  // }
-
-  // const handleAddQuestion = (type: QuestionType) => {
-  //   if(questions.length == 3) return;
-  //   const id = Date.now();
-  //   let newQuestion: Question;
-
-  //   if (type === "SIMPLE_QUESTION") {
-  //     newQuestion = { id, type, mainQuestion: "", supportingText: "" };
-  //   } else if (type === "MULTICHOICE_QUESTION") {
-  //     newQuestion = {
-  //       id,
-  //       type,
-  //       choiceOptions: [
-  //         { id: 1, text: "Option 1" },
-  //         { id: 2, text: "Option 2" },
-  //         { id: 3, text: "Option 3" },
-  //       ],
-  //     };
-  //   } else {
-  //     // This is where you add the CATEGORY_QUESTION case
-  //     newQuestion = {
-  //       id,
-  //       type: "CATEGORY_QUESTION",
-  //       mainQuestion: "",
-  //       supportingText: "",
-  //       categories: [{
-  //         id: Date.now() + 1,
-  //         name: "Category 1",
-  //         tags: [
-  //           { id: Date.now() + 2, text: "Tag 1" },
-  //           { id: Date.now() + 3, text: "Tag 2" },
-  //         ],
-  //       }],
-  //     };
-  //   }
-
-  //   setQuestions((prev) => [...prev, newQuestion]);
-  // };
-
-  // In WidgetCard component
   const handleAddQuestion = (type: QuestionType) => {
     if (questions.length == 3) return
     const id = Date.now()
@@ -346,9 +279,9 @@ export default function WidgetCard({
             categories: q.categories.map((cat) =>
               cat.id === categoryId
                 ? {
-                  ...cat,
-                  tags: cat.tags.map((tag) => (tag.id === tagId ? { ...tag, text } : tag)),
-                }
+                    ...cat,
+                    tags: cat.tags.map((tag) => (tag.id === tagId ? { ...tag, text } : tag)),
+                  }
                 : cat,
             ),
           }
@@ -368,9 +301,9 @@ export default function WidgetCard({
             categories: q.categories.map((cat) =>
               cat.id === categoryId
                 ? {
-                  ...cat,
-                  tags: cat.tags.filter((tag) => tag.id !== tagId),
-                }
+                    ...cat,
+                    tags: cat.tags.filter((tag) => tag.id !== tagId),
+                  }
                 : cat,
             ),
           }
@@ -392,15 +325,15 @@ export default function WidgetCard({
               filteredCategories.length > 0
                 ? filteredCategories
                 : [
-                  {
-                    id: Date.now(),
-                    name: "New Category",
-                    tags: [
-                      { id: Date.now() + 1, text: "Tag 1" },
-                      { id: Date.now() + 2, text: "Tag 2" },
-                    ],
-                  },
-                ],
+                    {
+                      id: Date.now(),
+                      name: "New Category",
+                      tags: [
+                        { id: Date.now() + 1, text: "Tag 1" },
+                        { id: Date.now() + 2, text: "Tag 2" },
+                      ],
+                    },
+                  ],
           }
         }
         return q
@@ -422,13 +355,13 @@ export default function WidgetCard({
       // Convert file to base64
       const base64String = await convertToBase64(file)
       setUploadedFile((prev) => ({ ...prev, [mode]: file }))
-      setApp((prev => ({
+      setApp((prev) => ({
         ...prev,
         logos: {
           ...prev.logos,
-          [mode]: base64String
-        }
-      })))
+          [mode]: base64String,
+        },
+      }))
       setCustomizationData((prev) => ({
         ...prev,
         general: {
@@ -497,61 +430,6 @@ export default function WidgetCard({
     }))
   }
 
-  // const handleFinishSetup = async () => {
-  //   try {
-  //     setIsLoading(true)
-  //     const onboardingConfig={
-  //       customOnboarding: enableOnboarding,
-  //     questions: questions.map((question) => ({
-  //       type: question.type,
-  //       question: question.mainQuestion,
-  //       supportingText: question.supportingText,
-  //       options: question.type === "MULTICHOICE_QUESTION" ? question.choiceOptions.map((option) => ({
-  //         text: option.text
-  //       })) : [],
-  //       tagGroups: question.type === "CATEGORY_QUESTION" ? question.categories.map((category) => ({
-  //         category: category.name,
-  //         tags: question.tags.map((tag) => tag.text)
-  //       })) : [],
-  //     }))
-  //   }
-  //   const data = {
-  //     profileName,
-  //     profileDescription,
-  //     isUniversalProfileSelected : selectedProfileType?.id === "custom" ? false : true,
-  //     universalProfileName : selectedProfileType?.id,
-  //     logos : {
-  //       light : customizationData.general.icon.light,
-  //       dark : customizationData.general.icon.dark
-  //     },
-  //     authOptions: customizationData.authOptions,
-  //     clientId: localStorage.getItem("clientId"),
-  //     domains: urls,
-  //     onboardingConfig,
-  //     platformNeeded: selectedProfileType?.id === "custom" ? selectedProfileType.platforms : [],
-  //   }
-  //       console.log("data", data)
-  //   const response = await axios.post(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app`, data, {
-  //     headers: {
-  //       "Content-Type": "application/json",
-  //       "Authorization": `Bearer ${localStorage.getItem("stytchToken")}`
-  //     }
-  //   });
-  //   if (response.status === 200) {
-  //     alert(`client app has been created successfully, ${JSON.stringify(response?.data)}`)
-  //     router.push("/dashboard")
-  //   } else {
-  //     alert("failed to create client app")
-  //     }
-  //   } catch (error) {
-  //     console.error("Error creating client app:", error);
-  //     alert("Failed to create client app. Please try again.");
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-
-  // }
-
   const addUrl = () => {
     if (currentUrl.trim() && !urls.includes(currentUrl.trim())) {
       setUrls([...urls, currentUrl.trim()])
@@ -571,9 +449,12 @@ export default function WidgetCard({
   }
 
   const handleManualAdd = () => {
-    if (!currentUrl.trim()) return;
-    addUrl();
-  };
+    if (!currentUrl.trim()) return
+    addUrl()
+  }
+
+  const savedConfig = localStorage.getItem("widgetConfig")
+
 
   useEffect(() => {
     const getUniversalProfiles = async () => {
@@ -581,7 +462,7 @@ export default function WidgetCard({
       const universalProfiles = response?.data?.data?.universalProfiles
       if (universalProfiles) {
         const updatedProfiles = await Promise.all(
-          universalProfiles.map(async (profile: ProfileType) => {
+          universalProfiles.map(async (profile: UniversalProfile) => {
             try {
               const data = await selectProfileType(profile.streamId)
 
@@ -589,7 +470,7 @@ export default function WidgetCard({
                 profileName: data?.rows?.[0]?.profile_name,
                 profileDescription: data?.rows?.[0]?.description,
                 id: data?.rows?.[0]?.profile_name,
-                label: toTitleCase(data?.rows?.[0]?.profile_name,),
+                label: toTitleCase(data?.rows?.[0]?.profile_name),
                 streamId: profile.streamId,
               }
               const platforms = data?.rows?.[0]?.platforms
@@ -611,17 +492,15 @@ export default function WidgetCard({
               proifileName: "custom",
               profileDescription: "This is my custom profile",
               id: "custom",
-              label: "I want to design my own profile"
-            }
+              label: "I want to design my own profile",
+            },
           },
         ]
-
-
 
         setProfileTypes(updatedProfilesWithCustom)
 
         // Set the first profile as selected if it exists
-        if (updatedProfilesWithCustom.length > 0) {
+        if (updatedProfilesWithCustom.length > 0 && !savedConfig) {
           setSelectedProfileType(updatedProfilesWithCustom[0])
         }
       }
@@ -636,40 +515,34 @@ export default function WidgetCard({
     }
   }, [questions.length, currentQuestionIndex])
 
-
-  const getCustomAppPlatforms = async (appStreamId: string) =>{
+  const getCustomAppPlatforms = async (appStreamId: string) => {
     const data = await selectProfileType(appStreamId)
     const customPlatforms = data?.rows?.[0]?.platforms
-    ? JSON.parse(data.rows[0].platforms)?.map((platformObj: any) => platformObj.platform)
-    : []
+      ? JSON.parse(data.rows[0].platforms)?.map((platformObj: any) => platformObj.platform)
+      : []
     setSelectedProfileType((prev) => ({
       ...prev,
-      platforms: customPlatforms
+      platforms: customPlatforms,
     }))
   }
 
   useEffect(() => {
-    if (!id) return;
-    const appStreamId = app?.streamId;
-  
-    const matchedProfile = profileTypes?.find(
-      (profile) => profile?.profileDetails?.streamId === appStreamId
-    );
-  
-    if (matchedProfile) {
-      setDisable(true);
-      setSelectedProfileType(matchedProfile);
-      
-    } else {
-      const customProfile = profileTypes?.find(
-        (profile) => profile?.profileDetails?.id === "custom"
-      );
-      getCustomAppPlatforms(appStreamId)
-      setSelectedProfileType(customProfile);
-      setDisable(false); // Enable only "custom"
+    if (!id) return
+    if (app) {
+      const appStreamId = app?.streamId
+      const matchedProfile = profileTypes?.find((profile) => profile?.profileDetails?.streamId === appStreamId)
+
+      if (matchedProfile) {
+        setDisable(true)
+        setSelectedProfileType(matchedProfile)
+      } else {
+        const customProfile = profileTypes?.find((profile) => profile?.profileDetails?.id === "custom")
+        getCustomAppPlatforms(appStreamId)
+        setSelectedProfileType(customProfile)
+        setDisable(false) // Enable only "custom"
+      }
     }
-  }, [id, profileTypes]);
-  
+  }, [id, profileTypes, app])
 
   const sections = [
     {
@@ -864,17 +737,13 @@ export default function WidgetCard({
 
             <div className="flex flex-wrap gap-2 mb-6">
               {profileTypes.map((type) => {
-                const isCustom = type.profileDetails.id === "custom";
-                const isSelected = selectedProfileType?.profileDetails?.id === type.profileDetails?.id;
+                const isCustom = type.profileDetails.id === "custom"
+                const isSelected = selectedProfileType?.profileDetails?.id === type.profileDetails?.id
 
                 return (
                   <Button
                     key={type.profileDetails.id}
-                    disabled={
-                      id
-                        ? disable || (!disable && type.profileDetails.id !== "custom")
-                        : false
-                    }
+                    disabled={id ? disable || (!disable && type.profileDetails.id !== "custom") : false}
                     variant={isSelected ? "default" : "outline"}
                     className={`
           ${isSelected ? "bg-teal-500 hover:bg-teal-600 text-white" : "bg-white text-gray-700 hover:bg-gray-50"} 
@@ -883,7 +752,7 @@ export default function WidgetCard({
                   >
                     {type.profileDetails.label}
                   </Button>
-                );
+                )
               })}
             </div>
           </div>
@@ -973,10 +842,11 @@ export default function WidgetCard({
                       {questions.map((question, index) => (
                         <button
                           key={`step-${question.id}`}
-                          className={`flex-1 py-2 text-sm font-medium border-b-2 ${index === currentQuestionIndex
-                            ? "border-teal-500 text-teal-600"
-                            : "border-transparent text-gray-500 hover:text-gray-700"
-                            }`}
+                          className={`flex-1 py-2 text-sm font-medium border-b-2 ${
+                            index === currentQuestionIndex
+                              ? "border-teal-500 text-teal-600"
+                              : "border-transparent text-gray-500 hover:text-gray-700"
+                          }`}
                           onClick={() => setCurrentQuestionIndex(index)}
                         >
                           Question {index + 1}
@@ -1002,7 +872,9 @@ export default function WidgetCard({
                           key={questions[currentQuestionIndex].id}
                           mainQuestion={questions[currentQuestionIndex].mainQuestion}
                           supportingText={questions[currentQuestionIndex].supportingText}
-                          setMainQuestion={(val) => updateQuestion(questions[currentQuestionIndex].id, { mainQuestion: val })}
+                          setMainQuestion={(val) =>
+                            updateQuestion(questions[currentQuestionIndex].id, { mainQuestion: val })
+                          }
                           setSupportingText={(val) =>
                             updateQuestion(questions[currentQuestionIndex].id, { supportingText: val })
                           }
@@ -1016,7 +888,9 @@ export default function WidgetCard({
                           removeOption={(id) => removeChoiceOption(questions[currentQuestionIndex].id, id)}
                           mainQuestion={questions[currentQuestionIndex].mainQuestion}
                           supportingText={questions[currentQuestionIndex].supportingText}
-                          setMainQuestion={(val) => updateQuestion(questions[currentQuestionIndex].id, { mainQuestion: val })}
+                          setMainQuestion={(val) =>
+                            updateQuestion(questions[currentQuestionIndex].id, { mainQuestion: val })
+                          }
                           setSupportingText={(val) =>
                             updateQuestion(questions[currentQuestionIndex].id, { supportingText: val })
                           }
@@ -1026,7 +900,9 @@ export default function WidgetCard({
                           key={questions[currentQuestionIndex].id}
                           mainQuestion={questions[currentQuestionIndex].mainQuestion}
                           supportingText={questions[currentQuestionIndex].supportingText}
-                          setMainQuestion={(val) => updateQuestion(questions[currentQuestionIndex].id, { mainQuestion: val })}
+                          setMainQuestion={(val) =>
+                            updateQuestion(questions[currentQuestionIndex].id, { mainQuestion: val })
+                          }
                           setSupportingText={(val) =>
                             updateQuestion(questions[currentQuestionIndex].id, { supportingText: val })
                           }
@@ -1039,8 +915,12 @@ export default function WidgetCard({
                           updateTag={(categoryId, tagId, text) =>
                             updateTag(questions[currentQuestionIndex].id, categoryId, tagId, text)
                           }
-                          removeTag={(categoryId, tagId) => removeTag(questions[currentQuestionIndex].id, categoryId, tagId)}
-                          removeCategory={(categoryId) => removeCategory(questions[currentQuestionIndex].id, categoryId)}
+                          removeTag={(categoryId, tagId) =>
+                            removeTag(questions[currentQuestionIndex].id, categoryId, tagId)
+                          }
+                          removeCategory={(categoryId) =>
+                            removeCategory(questions[currentQuestionIndex].id, categoryId)
+                          }
                         />
                       ) : null}
                     </div>
@@ -1145,26 +1025,27 @@ export default function WidgetCard({
             </div>
 
             {/* Add New URL Input */}
-            {urls.length < 3 && <div className="flex items-center gap-2 mt-4">
-              <Input
-                type="url"
-                placeholder="Enter new URL"
-                value={currentUrl}
-                onChange={(e) => setCurrentUrl(e.target.value)}
-                onKeyDown={handleKeyDown}
-                className="flex-1"
-              />
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-teal-500 hover:text-teal-600 hover:bg-teal-50 flex items-center gap-1"
-                onClick={handleManualAdd}
-                disabled={!currentUrl.trim()}
-              >
-                Add
-              </Button>
-
-            </div>}
+            {urls.length < 3 && (
+              <div className="flex items-center gap-2 mt-4">
+                <Input
+                  type="url"
+                  placeholder="Enter new URL"
+                  value={currentUrl}
+                  onChange={(e) => setCurrentUrl(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  className="flex-1"
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-teal-500 hover:text-teal-600 hover:bg-teal-50 flex items-center gap-1"
+                  onClick={handleManualAdd}
+                  disabled={!currentUrl.trim()}
+                >
+                  Add
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       ),
@@ -1189,8 +1070,134 @@ export default function WidgetCard({
     if (enableOnboarding && questions.length == 0) return true
   }
 
+  const saveConfigForLater = () => {
+    const configData = {
+      customizationData,
+      profileType: selectedProfileType,
+      profileName,
+      profileDescription,
+      urls,
+      appName,
+      enableOnboarding,
+      questions,
+      currentQuestionIndex,
+      savedAt: new Date().getTime(), // Add timestamp
+    }
+
+    localStorage.setItem("widgetConfig", JSON.stringify(configData))
+    alert("Configuration saved successfully! Your progress will be restored when you return.")
+  }
+
+
+  const resetConfig = () => {
+    localStorage.removeItem("widgetConfig")
+    // Reset to default values
+    setCustomizationData({
+      general: {
+        theme: "light",
+        icon: {
+          light: "",
+          dark: "",
+        },
+      },
+      authOptions: {
+        email: false,
+        gmail: true,
+        metamask: true,
+      },
+    })
+    setSelectedProfileType(profileTypes[0])
+    setProfileName("<profile_name>")
+    setProfileDescription("Your custom profile description here")
+    setUrls([])
+    setAppName("<app_name_here>")
+    setEnableOnboarding(false)
+    setQuestions([])
+    setCurrentQuestionIndex(0)
+  }
+
+  useEffect(() => {
+    // Don't load saved config if we're in edit mode (id exists)
+    if (!id) {
+      const savedConfig = localStorage.getItem("widgetConfig")
+      if (savedConfig) {
+        const parsedConfig = JSON.parse(savedConfig)
+
+        // Check if this is a returning user (page was previously closed)
+        // We consider a user returning if they saved the config more than 5 seconds ago
+        const savedAt = parsedConfig.savedAt || 0
+        const now = new Date().getTime()
+        const isReturning = now - savedAt > 5000 // 5 seconds threshold
+
+        setIsReturningUser(isReturning)
+
+        // Load the saved configuration
+        setCustomizationData(parsedConfig.customizationData || customizationData)
+        setSelectedProfileType(parsedConfig.profileType || selectedProfileType)
+        setProfileName(parsedConfig.profileName || profileName)
+        setProfileDescription(parsedConfig.profileDescription || profileDescription)
+        setUrls(parsedConfig.urls || urls)
+        setAppName(parsedConfig.appName || appName)
+        setEnableOnboarding(parsedConfig.enableOnboarding || enableOnboarding)
+        setQuestions(parsedConfig.questions || questions)
+        setCurrentQuestionIndex(parsedConfig.currentQuestionIndex || currentQuestionIndex)
+      }
+    }
+  }, [id])
+  
+  const isWidget = localStorage.getItem("widgetConfig")
+
+  const handleFinishSetup = async () => {
+    // Clear saved config when setup is finished
+    localStorage.removeItem("widgetConfig")
+
+    try {
+      setIsLoading(true)
+      // ... rest of the existing function
+    } catch (error) {
+      console.error("Error during setup:", error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  // Add a new function to check if any data has been modified from default values
+  const hasUserEnteredData = () => {
+    // Check if any customization data has been modified
+    if (customizationData.general.icon.light || customizationData.general.icon.dark) return true
+    if (customizationData.authOptions.email !== false) return true
+
+    // Check if profile data has been modified
+    if (profileName !== "<profile_name>" && profileName !== "") return true
+    if (profileDescription !== "Your custom profile description here" && profileDescription !== "") return true
+
+    // Check if deployment data has been modified
+    if (urls.length > 0) return true
+    if (appName !== "<app_name_here>" && appName !== "") return true
+
+    // Check if onboarding data has been modified
+    if (enableOnboarding) return true
+    if (questions.length > 0) return true
+
+    // No data has been modified
+    return false
+  }
+
   return (
     <div className="h-[800px] min-w-[500px] max-w-md bg-white rounded-xl flex flex-col shadow-lg border border-gray-100 overflow-hidden">
+      {isWidget && isReturningUser && (
+        <div className="bg-blue-50 p-2 flex justify-between items-center">
+          <span className="text-xs text-blue-700">Configuration loaded from saved data</span>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 text-xs text-blue-700 hover:bg-blue-100"
+            onClick={resetConfig}
+          >
+            Reset
+          </Button>
+        </div>
+      )}
       <div className="p-6 flex flex-col flex-1 overflow-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
         <div>
           <h2 className="text-xl font-semibold mb-1">Welcome to our Demo!</h2>
@@ -1229,12 +1236,17 @@ export default function WidgetCard({
 
         {/* Footer always at the bottom */}
         <div className="mt-auto pt-10 flex justify-end gap-2">
-          <Button variant="outline" className="text-gray-700 border-gray-300 hover:bg-gray-100" disabled>
+          <Button
+            variant="outline"
+            className="text-gray-700 border-gray-300 hover:bg-gray-100"
+            onClick={saveConfigForLater}
+            disabled={!hasUserEnteredData()}
+          >
             Save config for later
           </Button>
           <Button
             className="bg-emerald-500 hover:bg-emerald-600 text-white flex items-center gap-1"
-            onClick={handleFinishSetup}
+            onClick={handleFinishSetupProp}
             disabled={isButtonDisabled()}
           >
             Finish Setup <ArrowRight className="h-4 w-4" />

@@ -50,7 +50,7 @@ export default function ClientInterface({
       {/* Content Section */}
       <div className={`flex-grow flex-col
             flex overflow-y-auto gap-4
-            ${questions[currentQuestionIndex]?.type != 'CATEGORY_QUESTION' ? "justify-center" : "px-4"}
+            ${expandedSection === 'userOnboarding' ? questions[currentQuestionIndex]?.type != 'CATEGORY_QUESTION' ? "justify-center" : "px-4": "justify-center"}
             ${expandedSection === 'profileConfig' ? 'mb-[5rem]' :
             expandedSection === 'deploymentConfig' || expandedSection === 'userOnboarding' ? '' :
             'mb-12'}`}

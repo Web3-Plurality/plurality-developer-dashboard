@@ -1,5 +1,6 @@
 "use client";
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 
 interface Logos {
   dark: string;
@@ -39,7 +40,18 @@ interface AppStore {
   setApp: (appData: AppData) => void;
 }
 
-export const useAppStore = create<AppStore>((set) => ({
-  app: null,
-  setApp: (appData: AppData) => set({ app: appData }),
-}));
+export const useAppStore = create<AppStore>()(
+  persist(
+    (set) => ({
+      app: null,
+      setApp: (appData: AppData) => set({ app: appData }),
+    }),
+    {
+      name: "app-store",
+      version: 1, // optional: bump when structure changes
+      onRehydrateStorage: (state) => {
+        console.log("rehydrating state from localStorage...");
+      },
+    }
+  )
+);
