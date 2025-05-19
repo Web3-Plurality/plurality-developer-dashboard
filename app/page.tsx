@@ -60,11 +60,9 @@ export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
-  const [projectName, setProjectName] = useState("")
-  const [projectWebsite, setProjectWebsite] = useState("")
   const [expandedSection, setExpandedSection] = useState("customize")
   const [showRoulette, setShowRoulette] = useState(true)
-  const { app, setApp } = useAppStore() // use for edit flow
+  const { app } = useAppStore() // use for edit flow
   const { addProject, project } = useProjects() // use for secrt flow
 
   const { routeToDashboard } = useAuth()
@@ -287,10 +285,6 @@ export default function DashboardPage() {
       setShowRoulette(app?.showRoulette || true);
     }
   }, [id, app]);
-
-
-
-  console.log("Questions", questions)
 
   const logout = () => {
     localStorage.clear()

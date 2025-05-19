@@ -32,7 +32,7 @@ const orbisdb = new OrbisDB({
         // const query = selectStatement.build()
         // console.log("Query that will be run", query)
         const result= await selectStatement.run();
-        console.log("Result", result)
+        // console.log("Result", result)
         // console.log(result);
         // columns: Array<string>
         // rows: Array<T | Record<string, any>>

@@ -95,11 +95,19 @@ export default function WidgetCard({
   const [customPlatformsDisable, setCustomPlatformsDisable] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [isReturningUser, setIsReturningUser] = useState(false)
-
+  const [isWidget, setIsWidget] = useState<boolean>(false)
+  
   const { app, setApp } = useAppStore() // use for edit flow
   const searchParams = useSearchParams()
   const id = searchParams.get("id")
 
+  useEffect(() => {
+    const config = window?.localStorage.getItem("widgetConfig")
+    if (config) {
+      setIsWidget(true)
+    }
+  }, [])
+  
   const handleAddQuestion = (type: QuestionType) => {
     if (questions.length == 3) return
     const id = Date.now()
@@ -307,7 +315,7 @@ export default function WidgetCard({
                   tags: cat.tags.filter((tag) => tag.id !== tagId),
                 }
                 : cat,
-            ),
+              ),
           }
         }
         return q
@@ -462,7 +470,6 @@ export default function WidgetCard({
     addUrl()
   }
 
-  const savedConfig = localStorage.getItem("widgetConfig")
 
   useEffect(() => {
     const getUniversalProfiles = async () => {
@@ -506,7 +513,7 @@ export default function WidgetCard({
         ]
 
         setProfileTypes(updatedProfilesWithCustom)
-
+        const savedConfig = window?.localStorage.getItem("widgetConfig")
         // Set the first profile as selected if it exists
         if (updatedProfilesWithCustom.length > 0 && !savedConfig) {
           setSelectedProfileType(updatedProfilesWithCustom[0])
@@ -1105,12 +1112,12 @@ export default function WidgetCard({
       savedAt: new Date().getTime(), // Add timestamp
     }
 
-    localStorage.setItem("widgetConfig", JSON.stringify(configData))
+    window?.localStorage.setItem("widgetConfig", JSON.stringify(configData))
     alert("Configuration saved successfully! Your progress will be restored when you return.")
   }
 
   const resetConfig = () => {
-    localStorage.removeItem("widgetConfig")
+    window?.localStorage.removeItem("widgetConfig")
     // Reset to default values
     setCustomizationData({
       general: {
@@ -1139,7 +1146,7 @@ export default function WidgetCard({
   useEffect(() => {
     // Don't load saved config if we're in edit mode (id exists)
     if (!id) {
-      const savedConfig = localStorage.getItem("widgetConfig")
+      const savedConfig = window?.localStorage.getItem("widgetConfig")
       if (savedConfig) {
         const parsedConfig = JSON.parse(savedConfig)
 
@@ -1165,7 +1172,6 @@ export default function WidgetCard({
     }
   }, [id])
 
-  const isWidget = localStorage.getItem("widgetConfig")
 
   // Add a new function to check if any data has been modified from default values
   const hasUserEnteredData = () => {

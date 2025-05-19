@@ -27,7 +27,13 @@ export default function RootLayout({
           <AuthProvider>
             <Navbar />
             <ProjectProvider>
-              <Suspense fallback={<div className="flex justify-center items-center h-screen">Loading...</div>}>
+              <Suspense fallback={<div className="flex justify-center items-center h-screen bg-white dark:bg-black">
+                <div className="flex space-x-2">
+                  <div className="w-4 h-4 bg-teal-600 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+                  <div className="w-4 h-4 bg-teal-600 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+                  <div className="w-4 h-4 bg-teal-600 rounded-full animate-bounce"></div>
+                </div>
+              </div>}>
                 {children}
               </Suspense>
             </ProjectProvider>
