@@ -83,6 +83,8 @@ export default function WidgetCard({
   setAppName,
   currentQuestionIndex,
   setCurrentQuestionIndex,
+  showRoulette,
+  setShowRoulette
 }) {
   const [uploadedFile, setUploadedFile] = useState({ light: null, dark: null })
   const fileInputRef = useRef({})
@@ -279,9 +281,9 @@ export default function WidgetCard({
             categories: q.categories.map((cat) =>
               cat.id === categoryId
                 ? {
-                    ...cat,
-                    tags: cat.tags.map((tag) => (tag.id === tagId ? { ...tag, text } : tag)),
-                  }
+                  ...cat,
+                  tags: cat.tags.map((tag) => (tag.id === tagId ? { ...tag, text } : tag)),
+                }
                 : cat,
             ),
           }
@@ -301,9 +303,9 @@ export default function WidgetCard({
             categories: q.categories.map((cat) =>
               cat.id === categoryId
                 ? {
-                    ...cat,
-                    tags: cat.tags.filter((tag) => tag.id !== tagId),
-                  }
+                  ...cat,
+                  tags: cat.tags.filter((tag) => tag.id !== tagId),
+                }
                 : cat,
             ),
           }
@@ -325,15 +327,15 @@ export default function WidgetCard({
               filteredCategories.length > 0
                 ? filteredCategories
                 : [
-                    {
-                      id: Date.now(),
-                      name: "New Category",
-                      tags: [
-                        { id: Date.now() + 1, text: "Tag 1" },
-                        { id: Date.now() + 2, text: "Tag 2" },
-                      ],
-                    },
-                  ],
+                  {
+                    id: Date.now(),
+                    name: "New Category",
+                    tags: [
+                      { id: Date.now() + 1, text: "Tag 1" },
+                      { id: Date.now() + 2, text: "Tag 2" },
+                    ],
+                  },
+                ],
           }
         }
         return q
@@ -434,7 +436,7 @@ export default function WidgetCard({
     const trimmedUrl = currentUrl.trim();
     if (trimmedUrl && !urls.includes(trimmedUrl)) {
       const urlPattern = /^(https?:\/\/)(www\.)?[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*(:\d+)?$/;
-      
+
       if (urlPattern.test(trimmedUrl)) {
         setUrls([...urls, trimmedUrl]);
         setCurrentUrl("");
@@ -848,11 +850,10 @@ export default function WidgetCard({
                       {questions.map((question, index) => (
                         <button
                           key={`step-${question.id}`}
-                          className={`flex-1 py-2 text-sm font-medium border-b-2 ${
-                            index === currentQuestionIndex
-                              ? "border-teal-500 text-teal-600"
-                              : "border-transparent text-gray-500 hover:text-gray-700"
-                          }`}
+                          className={`flex-1 py-2 text-sm font-medium border-b-2 ${index === currentQuestionIndex
+                            ? "border-teal-500 text-teal-600"
+                            : "border-transparent text-gray-500 hover:text-gray-700"
+                            }`}
                           onClick={() => setCurrentQuestionIndex(index)}
                         >
                           Question {index + 1}
@@ -981,12 +982,24 @@ export default function WidgetCard({
       title: "Platform Connections",
       description: "Supercharge your app with user data from relevant platforms",
       content: (
-        <div>
-          <PlatformConnection
-            setSelectedProfileType={setSelectedProfileType}
-            selectedProfileType={selectedProfileType}
-          ></PlatformConnection>
-        </div>
+        <>
+          <div className="mb-5">
+            <PlatformConnection
+              setSelectedProfileType={setSelectedProfileType}
+              selectedProfileType={selectedProfileType}
+            ></PlatformConnection>
+          </div>
+          <div className="flex items-center justify-between bg-gray-100 p-3 rounded-md">
+            <span className="text-xs font-medium">I don’t want user data from platforms in my application</span>
+            <Switch checked={showRoulette} onCheckedChange={setShowRoulette} />
+          </div>
+
+          {!showRoulette && (
+            <p className="text-xs text-amber-600 mt-2">
+             Platforms view disabled
+            </p>
+          )}
+        </>
       ),
     },
     {
@@ -1153,7 +1166,7 @@ export default function WidgetCard({
   }, [id])
 
   const isWidget = localStorage.getItem("widgetConfig")
-  
+
   // Add a new function to check if any data has been modified from default values
   const hasUserEnteredData = () => {
     // Check if any customization data has been modified

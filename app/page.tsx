@@ -63,6 +63,7 @@ export default function DashboardPage() {
   const [projectName, setProjectName] = useState("")
   const [projectWebsite, setProjectWebsite] = useState("")
   const [expandedSection, setExpandedSection] = useState("customize")
+  const [showRoulette, setShowRoulette] = useState(true)
   const { app, setApp } = useAppStore() // use for edit flow
   const { addProject, project } = useProjects() // use for secrt flow
 
@@ -78,7 +79,7 @@ export default function DashboardPage() {
       },
     },
     authOptions: {
-      email: false,
+      email: true,
       gmail: true,
       metamask: true,
     },
@@ -117,15 +118,15 @@ export default function DashboardPage() {
           options:
             question.type === "MULTICHOICE_QUESTION"
               ? question.choiceOptions.map((option) => ({
-                  text: option.text,
-                }))
+                text: option.text,
+              }))
               : [],
           tagGroups:
             question.type === "CATEGORY_QUESTION"
               ? question.categories.map((category) => ({
-                  category: category.name,
-                  tags: category.tags?.map((tag) => tag.text) || [],
-                }))
+                category: category.name,
+                tags: category.tags?.map((tag) => tag.text) || [],
+              }))
               : [],
         })),
       }
@@ -133,13 +134,12 @@ export default function DashboardPage() {
       const data = {
         profileName,
         profileDescription,
-        // isUniversalProfileSelected: selectedProfileType?.profileDetails?.id !== "custom",
-        // universalProfileName: selectedProfileType?.profileDetails.id,
         logos: {
           light: customizationData.general.icon.light,
           dark: customizationData.general.icon.dark,
         },
         authOptions: customizationData.authOptions,
+        showRoulette,
         clientId: localStorage.getItem("clientId"),
         domains: urls,
         appName,
@@ -219,11 +219,11 @@ export default function DashboardPage() {
       setEnableOnboarding(parsedConfig.enableOnboarding || enableOnboarding)
       setQuestions(parsedConfig.questions || questions)
       setCurrentQuestionIndex(parsedConfig.currentQuestionIndex || currentQuestionIndex)
+      setShowRoulette(parsedConfig.showRoulette || true)
     }
   }, [id, app])
 
   useEffect(() => {
-    // Edit flow
     if (id) {
       setCustomizationData({
         general: {
@@ -238,16 +238,59 @@ export default function DashboardPage() {
           gmail: app?.authentication.gmail || true,
           metamask: app?.authentication.wallet || true,
         },
-      })
+      });
 
-      setProfileName(app?.profileName || "<profile_name>")
-      setProfileDescription(app?.profileDescription || "Your custom profile description here")
-      setEnableOnboarding(app?.onboardingConfig.customOnboarding || false)
-      setQuestions(app?.onboardingConfig.questions || [])
-      setAppName(app?.appName || "<app_name_here>")
-      setUrls(Array.isArray(app?.domains) ? app.domains : JSON.parse(app?.domains || "[]"))
+      setProfileName(app?.profileName || "<profile_name>");
+      setProfileDescription(app?.profileDescription || "Your custom profile description here");
+      setEnableOnboarding(app?.onboardingConfig?.customOnboarding || false);
+
+      let uniqueId = Date.now();
+
+      const transformedQuestions = (app?.onboardingConfig?.questions || []).map((q) => {
+        const base = {
+          id: uniqueId++,
+          type: q.type,
+          mainQuestion: q.question,
+          supportingText: q.supportingText,
+        };
+
+        if (q.type === "MULTICHOICE_QUESTION") {
+          return {
+            ...base,
+            choiceOptions: (q.options || []).map((opt) => ({
+              id: uniqueId++,
+              text: opt.text,
+            })),
+          };
+        } else if (q.type === "CATEGORY_QUESTION") {
+          return {
+            ...base,
+            categories: (q.tagGroups || []).map((group) => ({
+              id: uniqueId++,
+              name: group.category,
+              tags: (group.tags || []).map((tag) => ({
+                id: uniqueId++,
+                text: tag,
+              })),
+            })),
+          };
+        }
+
+        // fallback for unknown types (optional)
+        return base;
+      });
+
+      setQuestions(transformedQuestions);
+
+      setAppName(app?.appName || "<app_name_here>");
+      setUrls(Array.isArray(app?.domains) ? app.domains : JSON.parse(app?.domains || "[]"));
+      setShowRoulette(app?.showRoulette || true);
     }
-  }, [id, app])
+  }, [id, app]);
+
+
+
+  console.log("Questions", questions)
 
   const logout = () => {
     localStorage.clear()
@@ -290,6 +333,8 @@ export default function DashboardPage() {
         setAppName={setAppName}
         currentQuestionIndex={currentQuestionIndex}
         setCurrentQuestionIndex={setCurrentQuestionIndex}
+        showRoulette={showRoulette}
+        setShowRoulette={setShowRoulette}
       />
       <ClientInterface
         customizationData={customizationData}
@@ -301,6 +346,7 @@ export default function DashboardPage() {
         appName={appName}
         currentQuestionIndex={currentQuestionIndex}
         setCurrentQuestionIndex={setCurrentQuestionIndex}
+        showRoulette={showRoulette}
       />
     </div>
   )

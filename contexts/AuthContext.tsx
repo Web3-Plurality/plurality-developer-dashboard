@@ -21,7 +21,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     const storedToken = localStorage.getItem("stytchToken")
-    console.log("Stored token:", storedToken,location?.pathname)
     if (location && storedToken && location.pathname === "/") {
       setShowDashboard(true)
     } else {
@@ -42,6 +41,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }
 
   const logout = () => {
+    if(window.location.pathname === "/otp") {
+      localStorage.removeItem("stytchToken")
+      return;
+    }
     localStorage.clear()
     setToken(null)
     window.location.href = "/"

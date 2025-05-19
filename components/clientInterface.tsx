@@ -14,7 +14,8 @@ export default function ClientInterface({
   questions,
   appName,
   currentQuestionIndex,
-  setCurrentQuestionIndex
+  setCurrentQuestionIndex,
+  showRoulette
 }) {
   
   const { general, authOptions } = customizationData;
@@ -77,6 +78,7 @@ export default function ClientInterface({
           <PlatformConnectionConfig
             selectedProfileType={selectedProfileType}
             general={general}
+            showRoulette={showRoulette}
           />}
 
         {expandedSection === 'userOnboarding' &&

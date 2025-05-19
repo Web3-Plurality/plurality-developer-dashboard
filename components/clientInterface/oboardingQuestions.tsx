@@ -174,7 +174,7 @@ const OnboardingQuestions = ({ questions, currentQuestionIndex, setCurrentQuesti
             <SelectValue placeholder="Select an option" />
           </SelectTrigger>
           <SelectContent>
-            {question.choiceOptions.map((option) => (
+            {question?.choiceOptions?.map((option) => (
               <SelectItem key={option.id} value={option.id.toString()}>
                 {option.text}
               </SelectItem>
@@ -230,7 +230,7 @@ const OnboardingQuestions = ({ questions, currentQuestionIndex, setCurrentQuesti
 
             <h2 className="text-2xl font-bold text-gray-800 mb-3">
               {questions[currentQuestionIndex]?.type === 'CATEGORY_QUESTION' ? (
-                  <>Pick topics that interest you</>
+                  <>{questions[currentQuestionIndex]?.mainQuestion || 'Pick topics that interest you'}</>
               ) : (
                 <>
                  {questions[currentQuestionIndex]?.mainQuestion || `Question ${currentQuestionIndex + 1}`}

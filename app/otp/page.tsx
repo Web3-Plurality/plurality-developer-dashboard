@@ -18,7 +18,7 @@ export default function OTPPage() {
   const router = useRouter()
     const { addProject , project} = useProjects() 
 
-    const { login } = useAuth()
+    const { login, logout } = useAuth()
 
   // New dev dashboard
 
@@ -26,6 +26,7 @@ export default function OTPPage() {
     // Check if we're coming from login or registration
     const website = localStorage.getItem("website")
     setIsLogin(!website)
+    logout()
   }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {

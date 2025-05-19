@@ -19,7 +19,7 @@ export const MultiChoiceQuestion: React.FC<MultiChoiceQuestionProps> = ({
       <Input placeholder="Question for choose one option" className="mb-2" value={mainQuestion} onChange={(e) => setMainQuestion(e.target.value)} />
       <Input placeholder="Supporting text here (optional)" className="mb-2" value={supportingText} onChange={(e) => setSupportingText(e.target.value)} />
 
-      {choiceOptions.map((option) => (
+      {choiceOptions?.map((option) => (
         <div key={option.id} className="flex items-center gap-2">
           <Input
             value={option.text}
