@@ -4,6 +4,7 @@ import "./globals.css"
 import Navbar from "@/components/ui/navbar"
 import { Lexend } from 'next/font/google';
 import { AuthProvider } from "@/contexts/AuthContext";
+import { Suspense } from "react";
 
 const lexend = Lexend({
   subsets: ['latin'],
@@ -26,7 +27,9 @@ export default function RootLayout({
           <AuthProvider>
             <Navbar />
             <ProjectProvider>
-              {children}
+              <Suspense fallback={<div className="flex justify-center items-center h-screen">Loading...</div>}>
+                {children}
+              </Suspense>
             </ProjectProvider>
           </AuthProvider>
         </ThemeProvider>
