@@ -8,7 +8,7 @@ import { useEffect, useState } from "react"
 
 export default function Navbar() {
   const { theme, setTheme } = useTheme()
-  const { token, logout } = useAuth()
+  const { token, showDashboard, logout } = useAuth()
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
@@ -34,6 +34,9 @@ export default function Navbar() {
         </Link>
 
         <div className="flex items-center gap-2">
+          {showDashboard && <Button size="sm" className="bg-teal-500 hover:bg-teal-600 text-white" asChild>
+            <Link href="/dashboard">Dashboard</Link>
+          </Button>}
           <Button size="sm" className="bg-teal-500 hover:bg-teal-600 text-white" asChild>
             <Link href="https://docs.plurality.network/">Docs</Link>
           </Button>
@@ -42,7 +45,7 @@ export default function Navbar() {
           </Button>
 
           <Button variant="outline" size="sm" onClick={handleAuthClick} >
-              {token ? "Logout" : "Login"}
+            {token ? "Logout" : "Login"}
           </Button>
         </div>
       </div>

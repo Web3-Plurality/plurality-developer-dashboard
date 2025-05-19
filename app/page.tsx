@@ -8,6 +8,7 @@ import ClientInterface from "@/components/clientInterface"
 import WidgetCard from "@/components/WidgetCard"
 import { useAppStore } from "./store/useAppStore"
 import { useProjects } from "@/contexts/ProjectContext"
+import { useAuth } from "@/contexts/AuthContext"
 
 interface ClientApp {
   logo: string | null
@@ -64,6 +65,8 @@ export default function DashboardPage() {
   const [expandedSection, setExpandedSection] = useState("customize")
   const { app, setApp } = useAppStore() // use for edit flow
   const { addProject, project } = useProjects() // use for secrt flow
+
+  const { routeToDashboard } = useAuth()
 
   // 1.  CUSTOMIZATION DATA
   const [customizationData, setCustomizationData] = useState({
@@ -193,6 +196,10 @@ export default function DashboardPage() {
       setIsLoading(false)
     }
   }
+
+  useEffect(() => {
+    routeToDashboard()
+  }, [])
 
   useEffect(() => {
     // Check if there's a saved config in localStorage

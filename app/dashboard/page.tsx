@@ -8,6 +8,7 @@ import { PlusCircle, Loader2 } from "lucide-react"
 import AppCard from "@/components/AppCard"
 import { useAppStore } from "../store/useAppStore"
 import { selectProfileType } from "@/lib/orbis-utils"
+import { useAuth } from "@/contexts/AuthContext"
 
 
 
@@ -33,6 +34,7 @@ export default function DashboardPage() {
   const { app, setApp } = useAppStore();
 
  
+   const { hideDashboard } = useAuth()
 
 
   const getClientApps = async () => {
@@ -104,6 +106,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     getClientApps()
+    hideDashboard()
   }, [])
 
   const onEdit = (app: ClientApp) => {

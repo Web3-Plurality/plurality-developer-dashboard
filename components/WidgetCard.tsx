@@ -431,9 +431,16 @@ export default function WidgetCard({
   }
 
   const addUrl = () => {
-    if (currentUrl.trim() && !urls.includes(currentUrl.trim())) {
-      setUrls([...urls, currentUrl.trim()])
-      setCurrentUrl("")
+    const trimmedUrl = currentUrl.trim();
+    if (trimmedUrl && !urls.includes(trimmedUrl)) {
+      const urlPattern = /^(https?:\/\/)(www\.)?[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*(:\d+)?$/;
+      
+      if (urlPattern.test(trimmedUrl)) {
+        setUrls([...urls, trimmedUrl]);
+        setCurrentUrl("");
+      } else {
+        alert("Please enter a valid URL (e.g., https://example.com)");
+      }
     }
   }
 
@@ -454,7 +461,6 @@ export default function WidgetCard({
   }
 
   const savedConfig = localStorage.getItem("widgetConfig")
-
 
   useEffect(() => {
     const getUniversalProfiles = async () => {
@@ -1012,39 +1018,41 @@ export default function WidgetCard({
               , <code>https://app.com</code>).
             </p>
 
-            {/* Existing URLs List */}
-            <div className="space-y-2">
-              {urls.map((url, index) => (
-                <div key={index} className="flex items-center gap-2">
-                  <div className="flex-1 p-2 bg-gray-50 text-sm rounded border border-gray-200">{url}</div>
-                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => removeUrl(url)}>
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              ))}
+            {/* URL Input with Add Button */}
+            <div className="flex items-center gap-2 mb-3">
+              <Input
+                type="url"
+                placeholder="Enter URL (e.g., https://example.com)"
+                value={currentUrl}
+                onChange={(e) => setCurrentUrl(e.target.value)}
+                onKeyDown={handleKeyDown}
+                className="flex-1"
+              />
+              <Button onClick={handleManualAdd} disabled={!currentUrl.trim() || urls.length === 3} variant="outline" className="shrink-0">
+                Add
+              </Button>
             </div>
 
-            {/* Add New URL Input */}
-            {urls.length < 3 && (
-              <div className="flex items-center gap-2 mt-4">
-                <Input
-                  type="url"
-                  placeholder="Enter new URL"
-                  value={currentUrl}
-                  onChange={(e) => setCurrentUrl(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  className="flex-1"
-                />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-teal-500 hover:text-teal-600 hover:bg-teal-50 flex items-center gap-1"
-                  onClick={handleManualAdd}
-                  disabled={!currentUrl.trim()}
-                >
-                  Add
-                </Button>
+            {/* Existing URLs List */}
+            {urls.length > 0 ? (
+              <div className="flex flex-wrap gap-2 mt-3">
+                {urls.map((url, index) => (
+                  <div key={index} className="flex items-center gap-1 bg-gray-100 px-3 py-1.5 rounded-full text-sm">
+                    <span className="truncate max-w-[200px]">{url}</span>
+                    <button onClick={() => removeUrl(url)} className="ml-1 text-gray-500 hover:text-red-500">
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
               </div>
+            ) : (
+              <div className="text-sm text-gray-500 italic mt-2">No URLs added yet</div>
+            )}
+
+            {urls.length >= 3 && (
+              <p className="text-xs text-amber-600 mt-2">
+                Maximum of 3 URLs allowed. Remove an existing URL to add a new one.
+              </p>
             )}
           </div>
         </div>
@@ -1087,7 +1095,6 @@ export default function WidgetCard({
     localStorage.setItem("widgetConfig", JSON.stringify(configData))
     alert("Configuration saved successfully! Your progress will be restored when you return.")
   }
-
 
   const resetConfig = () => {
     localStorage.removeItem("widgetConfig")
@@ -1144,23 +1151,9 @@ export default function WidgetCard({
       }
     }
   }, [id])
-  
+
   const isWidget = localStorage.getItem("widgetConfig")
-
-  const handleFinishSetup = async () => {
-    // Clear saved config when setup is finished
-    localStorage.removeItem("widgetConfig")
-
-    try {
-      setIsLoading(true)
-      // ... rest of the existing function
-    } catch (error) {
-      console.error("Error during setup:", error)
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
+  
   // Add a new function to check if any data has been modified from default values
   const hasUserEnteredData = () => {
     // Check if any customization data has been modified

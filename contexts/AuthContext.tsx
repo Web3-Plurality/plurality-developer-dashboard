@@ -5,14 +5,29 @@ import { createContext, useContext, useEffect, useState } from "react"
 
 interface AuthContextType {
   token: string | null
+  showDashboard: boolean
   login: (newToken: string) => void
   logout: () => void
+  routeToDashboard: () => void
+  hideDashboard: () => void
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [token, setToken] = useState<string | null>(null)
+  const [showDashboard, setShowDashboard] = useState(false)
+  const location = typeof window !== "undefined" ? window.location : null
+
+  useEffect(() => {
+    const storedToken = localStorage.getItem("stytchToken")
+    console.log("Stored token:", storedToken,location?.pathname)
+    if (location && storedToken && location.pathname === "/") {
+      setShowDashboard(true)
+    } else {
+      setShowDashboard(false)
+    }
+  }, [location?.pathname])
 
   useEffect(() => {
     const storedToken = localStorage.getItem("stytchToken")
@@ -32,8 +47,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     window.location.href = "/"
   }
 
+  const routeToDashboard = () => {
+    setShowDashboard(true)
+  }
+
+  const hideDashboard = () => {
+    setShowDashboard(false)
+  }
+
   return (
-    <AuthContext.Provider value={{ token, login, logout }}>
+    <AuthContext.Provider value={{ token, showDashboard, routeToDashboard, hideDashboard, login, logout }}>
       {children}
     </AuthContext.Provider>
   )
