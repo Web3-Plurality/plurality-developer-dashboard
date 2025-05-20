@@ -130,7 +130,7 @@ export default function DashboardPage() {
         })),
       }
 
-      const data = {
+      const baseData = {
         profileName,
         profileDescription,
         logos: {
@@ -147,18 +147,20 @@ export default function DashboardPage() {
         streamId: selectedProfileType?.profileDetails.streamId,
       }
 
+      const dataForStorage = id ? { ...baseData, id } : baseData
+
       const token = localStorage.getItem("stytchToken")
 
       if (!token) {
-        localStorage.setItem("configData", JSON.stringify(data))
+        localStorage.setItem("configData", JSON.stringify(dataForStorage))
         router.push("/auth")
         return
       }
 
-      let response
+      let response;
 
       if (!id) {
-        response = await axios.post(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app`, data, {
+        response = await axios.post(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app`, baseData, {
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
@@ -166,7 +168,7 @@ export default function DashboardPage() {
           validateStatus: () => true,
         })
       } else {
-        response = await axios.put(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app/${id}`, data, {
+        response = await axios.put(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app/${id}`, baseData, {
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
@@ -183,7 +185,10 @@ export default function DashboardPage() {
         router.push("/dashboard")
       } else if (response.status === 401) {
         localStorage.clear()
-        localStorage.setItem("configData", JSON.stringify(data))
+        localStorage.setItem("configData", JSON.stringify(dataForStorage))
+        if(id){
+          localStorage.setItem("editMode", 'true')
+        }
         router.push("/auth")
       } else {
         alert("Failed to create client app.")
@@ -224,6 +229,8 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (id) {
+      localStorage.setItem("editMode", 'true')
+      console.log("App", app)
       setCustomizationData({
         general: {
           theme: "light",
@@ -233,8 +240,8 @@ export default function DashboardPage() {
           },
         },
         authOptions: {
-          email: app?.authentication.email ?? true,
-          gmail: app?.authentication.gmail ?? true,
+          email: app?.authentication?.email ?? true,
+          gmail: app?.authentication?.gmail ?? true,
           metamask: app?.authentication.wallet ?? true,
         },
       });
@@ -284,6 +291,8 @@ export default function DashboardPage() {
       setAppName(app?.appName || "<app_name_here>");
       setUrls(Array.isArray(app?.domains) ? app.domains : JSON.parse(app?.domains || "[]"));
       setShowRoulette(app?.showRoulette || true);
+    }else{
+      localStorage.removeItem("editMode")
     }
   }, [id, app]);
 

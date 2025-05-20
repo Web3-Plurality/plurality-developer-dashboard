@@ -107,14 +107,13 @@ export default function DashboardPage() {
   useEffect(() => {
     getClientApps()
     hideDashboard()
+    localStorage.removeItem("editMode")
   }, [])
 
   const onEdit = (app: ClientApp) => {
     setApp(app)
     router.push(`/?id=${app.id}`)
   }
-
-
   
   if (isLoading) {
     return (

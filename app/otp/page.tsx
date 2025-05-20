@@ -70,25 +70,47 @@ export default function OTPPage() {
         }  
 
         const data = localStorage.getItem("configData");
+        const isEditMode = localStorage.getItem("editMode");
+
         const onboardingConfig = data ? JSON.parse(data) : null;
+        const editMode = isEditMode ? JSON.parse(isEditMode) : null;
+
+        const { id, ...payload } = onboardingConfig;
     
         const newData = {
-          ...onboardingConfig,
+          ...payload,
           clientId: client.id
         }
 
+        let response1;
+        
         // Create client app
-        const response1 = await axios.post(
-          `${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app`,
-          newData,
-          {
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": `Bearer ${response.data.stytchToken}`,
-            },
-            validateStatus: () => true,
-          }
-        );
+        if(!editMode){
+           response1 = await axios.post(
+            `${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app`,
+            newData,
+            {
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${response.data.stytchToken}`,
+              },
+              validateStatus: () => true,
+            }
+          );
+        }else{
+          response1 = await axios.put(
+            `${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app/${id}`,
+            newData,
+            {
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${response.data.stytchToken}`,
+              },
+              validateStatus: () => true,
+            }
+          );
+        }
+
     
         if (response1.status === 200) {
           // Save credentials to context
@@ -111,9 +133,8 @@ export default function OTPPage() {
     } catch (error) {
       console.error("Error during OTP verification:", error);
       setError("An error occurred. Please try again.");
-    } finally {
-      setIsLoading(false); // Set loading to false after request completes
-    }
+      setIsLoading(false)
+    } 
     
   }
 

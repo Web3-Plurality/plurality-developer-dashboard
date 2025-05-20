@@ -16,7 +16,7 @@ export default function AuthPage() {
   const [website, setWebsite] = useState("")
   const [email, setEmail] = useState("")
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
-  const [isLoading, setIsLoading] = useState(true) // Added loading state
+  const [isLoading, setIsLoading] = useState(false) // Added loading state
   const [stytchToken, setStytchToken] = useState<string | null>(null);
   const router = useRouter()
 

@@ -365,13 +365,6 @@ export default function WidgetCard({
       // Convert file to base64
       const base64String = await convertToBase64(file)
       setUploadedFile((prev) => ({ ...prev, [mode]: file }))
-      setApp((prev) => ({
-        ...prev,
-        logos: {
-          ...prev.logos,
-          [mode]: base64String,
-        },
-      }))
       setCustomizationData((prev) => ({
         ...prev,
         general: {
@@ -1270,20 +1263,20 @@ export default function WidgetCard({
 
         {/* Footer always at the bottom */}
         <div className="mt-auto pt-10 flex justify-end gap-2">
-          <Button
+          {!id && <Button
             variant="outline"
             className="text-gray-700 border-gray-300 hover:bg-gray-100"
             onClick={saveConfigForLater}
             disabled={!hasUserEnteredData()}
           >
             Save config for later
-          </Button>
+          </Button>}
           <Button
             className="bg-emerald-500 hover:bg-emerald-600 text-white flex items-center gap-1"
             onClick={handleFinishSetupProp}
             disabled={isButtonDisabled()}
           >
-            Finish Setup <ArrowRight className="h-4 w-4" />
+            {id ? 'Update Config' : 'Finish Setup'} <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
       </div>
