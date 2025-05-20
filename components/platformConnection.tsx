@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { X } from "lucide-react";
+import axios from "axios";
 
 // Define ProfileType interface
 type ProfileType = {
@@ -24,9 +25,6 @@ type ProfileType = {
 //   GAMING: ["roblox"],
 //   PROFESSIONAL: ["twitter", "facebook", "roblox"],
 // };
-
-const availableCustomTags = ["Twitter", "Meta", "Roblox","Instagram","TikTok", "Snapchat"];
-
 
 // Define General interface for the customization data
 interface General {
@@ -50,10 +48,28 @@ export const PlatformConnection: React.FC<PlatformConnectionProps> = ({
   // general
 }) => {
   const [selectedCustomTag, setSelectedCustomTag] = useState<string>("");
+  const [availableCustomTags, setAvailableCustomTags] = useState<string[]>([]);
 
   useEffect(() => {
       setSelectedProfileType({...selectedProfileType, platforms: selectedProfileType?.platforms || []})
   }, []);
+
+  useEffect(() =>{
+    if(availableCustomTags?.length || selectedProfileType?.profileDetails?.id !== 'custom') return;
+    const fetchCustomPlaforms = async () => {
+      try{
+        const response = await axios.get(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app/platforms`)
+        if(response && response.data && response.data.data){
+          setAvailableCustomTags(response.data.data.platforms)
+        }
+      }
+      catch (error) {
+        console.error("Error fetching custom platforms:", error);
+      }
+    }
+
+    fetchCustomPlaforms();
+  }, [selectedProfileType?.profileDetails?.id])
 
   const handleAddCustomTag = () => {
     if (selectedCustomTag && !selectedProfileType?.platforms?.includes(selectedCustomTag)) {
@@ -102,7 +118,7 @@ export const PlatformConnection: React.FC<PlatformConnectionProps> = ({
               <SelectValue placeholder="Select a platform" />
             </SelectTrigger>
             <SelectContent>
-              {availableCustomTags.map((tag) => (
+              {availableCustomTags?.map((tag) => (
                 <SelectItem key={tag} value={tag}>
                   {tag}
                 </SelectItem>

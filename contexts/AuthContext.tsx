@@ -47,6 +47,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
     localStorage.clear()
     setToken(null)
+    setShowDashboard(false)
     window.location.href = "/"
   }
 

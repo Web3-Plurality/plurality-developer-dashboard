@@ -33,6 +33,10 @@ export default function AuthPage() {
 
   useEffect(() => {
     setStytchToken(localStorage.getItem("stytchToken"));
+    const editMode = localStorage.getItem('editMode')
+    if(editMode){
+      setActiveTab("login")
+    }
   }, []);
 
   const validateForm = () => {

@@ -96,6 +96,7 @@ export default function WidgetCard({
   const [isLoading, setIsLoading] = useState(false)
   const [isReturningUser, setIsReturningUser] = useState(false)
   const [isWidget, setIsWidget] = useState<boolean>(false)
+  const [hasUploadedImage, setHasUploadedImage] = useState<boolean>(false)
 
   const { app, setApp } = useAppStore() // use for edit flow
   const searchParams = useSearchParams()
@@ -130,7 +131,7 @@ export default function WidgetCard({
       newQuestion = {
         id,
         type: "CATEGORY_QUESTION",
-        mainQuestion: "",
+        mainQuestion: "Pick topics that interest you",
         supportingText: "",
         categories: [
           {
@@ -380,6 +381,7 @@ export default function WidgetCard({
 
   const handleRemoveFile = (mode) => {
     setUploadedFile((prev) => ({ ...prev, [mode]: null }))
+    setHasUploadedImage(false)
     if (fileInputRef.current?.[mode]) {
       fileInputRef.current[mode].value = null
 
@@ -454,7 +456,9 @@ export default function WidgetCard({
   const handleKeyDown = (e) => {
     if (e.key === "Enter") {
       e.preventDefault()
-      addUrl()
+      if(urls.length < 3) {
+        addUrl()
+      }
     }
   }
 
@@ -522,6 +526,9 @@ export default function WidgetCard({
     if (questions.length > 0 && currentQuestionIndex >= questions.length) {
       setCurrentQuestionIndex(Math.max(0, questions.length - 1))
     }
+    if (customizationData?.general?.icon?.light) {
+      setHasUploadedImage(true)
+    }
   }, [questions.length, currentQuestionIndex])
 
   const getCustomAppPlatforms = async (appStreamId: string) => {
@@ -550,6 +557,10 @@ export default function WidgetCard({
         setSelectedProfileType(customProfile)
         setDisable(false) // Enable only "custom"
       }
+
+      if (app.logos?.dark || app.logos?.light) {
+        setHasUploadedImage(true)
+      }
     }
   }, [id, profileTypes, app])
 
@@ -576,9 +587,9 @@ export default function WidgetCard({
                       accept="image/*"
                     />
 
-                    {uploadedFile?.light ? (
+                    {(uploadedFile?.light || hasUploadedImage) ? (
                       <div className="flex items-center gap-2 bg-gray-100 px-3 py-1 rounded-md text-xs text-gray-700">
-                        <span className="truncate max-w-[120px]">{uploadedFile.light.name}</span>
+                        <span className="truncate max-w-[120px]">{uploadedFile?.light?.name || "image"} </span>
                         <button onClick={() => handleRemoveFile("light")}>
                           <X className="w-4 h-4 text-red-500 hover:text-red-700" />
                         </button>
@@ -823,7 +834,13 @@ export default function WidgetCard({
         <div className="space-y-5">
           <div className="flex items-center justify-between bg-gray-100 p-3 rounded-md">
             <span className="text-sm font-medium">Enable custom onboarding flows</span>
-            <Switch checked={enableOnboarding} onCheckedChange={setEnableOnboarding} />
+            <Switch checked={enableOnboarding} onCheckedChange={() => {
+              setEnableOnboarding((prev) => !prev)
+              if (enableOnboarding) {
+                setQuestions([])
+                setCurrentQuestionIndex(0)
+              }
+            }} />
           </div>
 
           {enableOnboarding && (
@@ -998,12 +1015,12 @@ export default function WidgetCard({
         </div>
       ) : (
         <>
-          <div className="mb-5">
+          {!showRoulette && <div className="mb-5">
             <PlatformConnection
               setSelectedProfileType={setSelectedProfileType}
               selectedProfileType={selectedProfileType}
             />
-          </div>
+          </div>}
       
           <div className="flex items-center justify-between bg-gray-100 p-3 rounded-md">
             <span className="text-xs font-medium">
@@ -1012,7 +1029,7 @@ export default function WidgetCard({
             <Switch checked={showRoulette} onCheckedChange={setShowRoulette} />
           </div>
       
-          {!showRoulette && (
+          {showRoulette && (
             <p className="text-xs text-amber-600 mt-2">
               Platforms view disabled
             </p>
@@ -1100,6 +1117,7 @@ export default function WidgetCard({
 
     if (
       selectedProfileType?.profileDetails?.id == "custom" &&
+      !showRoulette &&
       (!profileName ||
         profileName == "<profile_name>" ||
         !profileDescription ||
@@ -1123,6 +1141,7 @@ export default function WidgetCard({
       enableOnboarding,
       questions,
       currentQuestionIndex,
+      showRoulette,
       savedAt: new Date().getTime(), // Add timestamp
     }
 
@@ -1154,6 +1173,7 @@ export default function WidgetCard({
     setAppName("<app_name_here>")
     setEnableOnboarding(false)
     setQuestions([])
+    setShowRoulette(false)
     setCurrentQuestionIndex(0)
     setIsReturningUser(false)
     setIsWidget(false)

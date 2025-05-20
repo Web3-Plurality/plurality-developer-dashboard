@@ -230,7 +230,7 @@ const OnboardingQuestions = ({ questions, currentQuestionIndex, setCurrentQuesti
 
             <h2 className="text-2xl font-bold text-gray-800 mb-3">
               {questions[currentQuestionIndex]?.type === 'CATEGORY_QUESTION' ? (
-                  <>{questions[currentQuestionIndex]?.mainQuestion || 'Pick topics that interest you'}</>
+                  <>{questions[currentQuestionIndex]?.mainQuestion}</>
               ) : (
                 <>
                  {questions[currentQuestionIndex]?.mainQuestion || `Question ${currentQuestionIndex + 1}`}

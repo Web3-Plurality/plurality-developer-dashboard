@@ -120,155 +120,168 @@ const PlatformConnectionConfig: React.FC<PlatformConnectionConfigProps> = ({
 
   // Check if we should use the custom logo
   const shouldUseCustomLogo = general?.icon?.light || general?.icon?.dark;
-  
-  if (!showRoulette) {
+
+  if (showRoulette) {
     return <div className="text-sm text-gray-500 mb-4 text-center">
       No platforms available for this app.
     </div>
   }
-  
+
   if (!hasPlatforms) {
     return <div className="text-sm text-gray-500 mb-4 text-center">
       No platforms available for this profile type.
     </div>
   }
 
-  const isLargeInterface = satellitePlatforms && satellitePlatforms.length >= 4;
-  const isMediumInterface = satellitePlatforms && satellitePlatforms.length >= 2 && satellitePlatforms.length < 4;
+  const isLargeInterface = satellitePlatforms && satellitePlatforms.length > 4;
+  const isMediumInterface = satellitePlatforms && satellitePlatforms.length > 1 && satellitePlatforms.length < 5;
   const isSmallInterface = satellitePlatforms && satellitePlatforms.length == 1;
 
   return (
-      <div
-        className={`${isMediumInterface ? 'w-[77%]' : 'w-full'} flex gap-2 justify-around  max-w-sm mx-auto rounded-xl overflow-hidden p-1.5`}
-        style={{
-          boxShadow: `${isMediumInterface ? '4px 4px 8px rgba(0, 0, 0, 0.2), -4px -4px 8px rgba(255, 255, 255, 0.7), inset 0 2px 4px rgba(0, 0, 0, 0.2), inset 0 -2px 4px rgba(255, 255, 255, 0.7)' : ''}`
-        }}
-      >
-        {isLargeInterface && (
-          <div className="relative w-96 h-96 mb-6">
-            {/* Background circle */}
-            <div className="absolute inset-0">
-              <Image
-                src="/images/circle.png"
-                alt="Circle background"
-                fill
-                className="object-contain"
-                priority
-              />
-            </div>
+    <div
+      className={`${isMediumInterface ? 'w-[77%]' : 'w-full'} flex gap-2 justify-around  max-w-sm mx-auto rounded-xl overflow-hidden p-1.5`}
+      style={{
+        boxShadow: `${isMediumInterface ? '4px 4px 8px rgba(0, 0, 0, 0.2), -4px -4px 8px rgba(255, 255, 255, 0.7), inset 0 2px 4px rgba(0, 0, 0, 0.2), inset 0 -2px 4px rgba(255, 255, 255, 0.7)' : ''}`
+      }}
+    >
+      {isLargeInterface && (
+        <div className="relative w-96 h-96 mb-6">
+          {/* Background circle */}
+          <div className="absolute inset-0">
+            <Image
+              src="/images/circle.png"
+              alt="Circle background"
+              fill
+              className="object-contain"
+              priority
+            />
+          </div>
 
-            {/* Center logo - always display the main logo or app icon */}
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10">
-              <div className={`p-3 rounded-full flex items-center justify-center`}>
-                {shouldUseCustomLogo ? (
-                  // Use custom logo if available
-                  <div className="w-[100px] h-[100px] relative flex items-center justify-center overflow-hidden rounded-full">
-                    <img
-                      src={getLogo()}
-                      alt="App Logo"
-                      className="w-full h-full object-cover"
-                      style={{ objectPosition: 'center' }}
-                    />
-                  </div>
-                ) : (
-                  // Use default logo if no platform or custom logo
-                  <Image
-                    src={DEFAULT_LOGO}
-                    alt="Default Logo"
-                    width={400}
-                    height={400}
-                    className="rounded-full"
+          {/* Center logo - always display the main logo or app icon */}
+          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10">
+            <div className="p-3 rounded-full flex items-center justify-center">
+              {shouldUseCustomLogo && getLogo() ? (
+                // Use custom logo if available and valid
+                <div className="w-[120px] h-[120px] relative flex items-center justify-center overflow-hidden rounded-full">
+                  <img
+                    src={getLogo() || "/placeholder.svg"}
+                    alt="App Logo"
+                    className="max-w-[80%] max-h-[80%] object-contain"
+                    style={{
+                      objectPosition: "center",
+                      position: "absolute",
+                      top: "50%",
+                      left: "50%",
+                      transform: "translate(-50%, -50%)",
+                    }}
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none"
+                    }}
                   />
-                )}
-              </div>
-            </div>
-
-            {/* Satellite platforms positioned in a circle */}
-            {satellitePlatforms?.map((platform, index) => {
-              // Calculate position on the circle
-              const offset = satellitePlatforms.length === 4
-                ? Math.PI / 2
-                : satellitePlatforms.length === 5
-                  ? Math.PI / 3.4
-                  : Math.PI / 6;
-
-              const angle = (index * (2 * Math.PI / satellitePlatforms.length)) + offset;
-              // Radius - distance from center
-              const radius = 150;
-
-              // Calculate x and y position
-              const x = Math.round(Math.cos(angle) * radius);
-              const y = Math.round(Math.sin(angle) * radius);
-
-              return (
-                <div
-                  key={platform}
-                  className="absolute transform -translate-x-1/2 -translate-y-1/2 p-2 rounded-full flex items-center justify-center"
-                  style={{
-                    left: `calc(50% + ${x}px)`,
-                    top: `calc(50% + ${y}px)`
-                  }}
-                >
-                  <div className="w-[65px] h-[65px] relative rounded-full overflow-hidden">
+                </div>
+              ) : (
+                // Use default logo if no platform or custom logo
+                <div className="w-[120px] h-[120px] relative flex items-center justify-center overflow-hidden rounded-full">
+                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%]">
                     <Image
-                      src={getIconForPlatform(platform)}
-                      alt={platform}
+                      src={getLogo()}
+                      alt="Default Logo"
                       fill
-                      className="object-contain rounded-full cursor-pointer hover:scale-105 transition-transform duration-200"
+                      className="object-contain"
+                      priority
                     />
                   </div>
                 </div>
-
-
-              );
-            })}
+              )}
+            </div>
           </div>
-        )}
 
-        {isMediumInterface && satellitePlatforms.map((platform) => (
-          <div
-            key={platform} className="w-[70px] h-[70px] relative rounded-full overflow-hidden">
-            <Image
-              src={getIconForPlatform(platform)}
-              alt={platform}
-              fill
-              className="object-contain rounded-full cursor-pointer hover:scale-115 transition-transform duration-200"
-            />
-          </div>
-        ))}
+          {/* Satellite platforms positioned in a circle */}
+          {satellitePlatforms?.map((platform, index) => {
+            // Calculate position on the circle
+            const offset = satellitePlatforms.length === 4
+              ? Math.PI / 2
+              : satellitePlatforms.length === 5
+                ? Math.PI / 3.4
+                : Math.PI / 6;
 
-        {isSmallInterface && (
-          <div
-            className="flex flex-col gap-4 p-2 rounded-2xl min-w-[300px] mt-10"
-            style={{
-              background: '#e7e5e5',
-              padding: '15px 30px 15px 10px',
-              boxShadow: `4px 4px 8px rgba(0, 0, 0, 0.2), -4px -4px 8px rgba(255, 255, 255, 0.7), inset 0 2px 4px rgba(0, 0, 0, 0.2), inset 0 -2px 4px rgba(255, 255, 255, 0.7)`
-            }}
-          >
-            {platforms.map((platform) => (
+            const angle = (index * (2 * Math.PI / satellitePlatforms.length)) + offset;
+            // Radius - distance from center
+            const radius = 150;
+
+            // Calculate x and y position
+            const x = Math.round(Math.cos(angle) * radius);
+            const y = Math.round(Math.sin(angle) * radius);
+
+            return (
               <div
                 key={platform}
-                className="flex items-center gap-4 w-[270px] h-[50px] cursor-pointer icon"
+                className="absolute transform -translate-x-1/2 -translate-y-1/2 p-2 rounded-full flex items-center justify-center"
+                style={{
+                  left: `calc(50% + ${x}px)`,
+                  top: `calc(50% + ${y}px)`
+                }}
               >
-                <div className="w-50 h-50 rounded-full overflow-hidden small-icon">
+                <div className="w-[65px] h-[65px] relative rounded-full overflow-hidden">
                   <Image
                     src={getIconForPlatform(platform)}
                     alt={platform}
-                    width={60}
-                    height={60}
-                    className="object-contain hover:scale-110 transition-transform duration-200"
+                    fill
+                    className="object-contain rounded-full cursor-pointer hover:scale-105 transition-transform duration-200"
                   />
                 </div>
-                <p className="text-[#545454] text-[20px]">
-                  Connect {platform}
-                </p>
               </div>
-            ))}
-          </div>
-        )}
 
-      </div>
+
+            );
+          })}
+        </div>
+      )}
+
+      {isMediumInterface && satellitePlatforms.map((platform) => (
+        <div
+          key={platform} className="w-[70px] h-[70px] relative rounded-full overflow-hidden">
+          <Image
+            src={getIconForPlatform(platform)}
+            alt={platform}
+            fill
+            className="object-contain rounded-full cursor-pointer hover:scale-115 transition-transform duration-200"
+          />
+        </div>
+      ))}
+
+      {isSmallInterface && (
+        <div
+          className="flex flex-col gap-4 p-2 rounded-2xl min-w-[300px] mt-10"
+          style={{
+            background: '#e7e5e5',
+            padding: '15px 30px 15px 10px',
+            boxShadow: `4px 4px 8px rgba(0, 0, 0, 0.2), -4px -4px 8px rgba(255, 255, 255, 0.7), inset 0 2px 4px rgba(0, 0, 0, 0.2), inset 0 -2px 4px rgba(255, 255, 255, 0.7)`
+          }}
+        >
+          {platforms.map((platform) => (
+            <div
+              key={platform}
+              className="flex items-center gap-4 w-[270px] h-[50px] cursor-pointer icon"
+            >
+              <div className="w-50 h-50 rounded-full overflow-hidden small-icon">
+                <Image
+                  src={getIconForPlatform(platform)}
+                  alt={platform}
+                  width={60}
+                  height={60}
+                  className="object-contain hover:scale-110 transition-transform duration-200"
+                />
+              </div>
+              <p className="text-[#545454] text-[20px]">
+                Connect {platform}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
+    </div>
   );
 };
 

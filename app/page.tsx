@@ -61,7 +61,7 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null)
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
   const [expandedSection, setExpandedSection] = useState("customize")
-  const [showRoulette, setShowRoulette] = useState(true)
+  const [showRoulette, setShowRoulette] = useState(false)
   const { app } = useAppStore() // use for edit flow
   const { addProject, project } = useProjects() // use for secrt flow
 
@@ -86,7 +86,7 @@ export default function DashboardPage() {
   // 2. PROFILE CONFIGURATION DATA
   const [selectedProfileType, setSelectedProfileType] = useState<ProfileType | null>(null)
   const [profileName, setProfileName] = useState("<profile_name>")
-  const [profileDescription, setProfileDescription] = useState("Your custom profile description here")
+  const [profileDescription, setProfileDescription] = useState("<Your_custom_profile_description_here>")
 
   // 3. DEPLOYMENT CONFIGURATIONS DATA
   const [urls, setUrls] = useState([])
@@ -138,13 +138,13 @@ export default function DashboardPage() {
           dark: customizationData.general.icon.dark,
         },
         authOptions: customizationData.authOptions,
-        showRoulette,
+        showRoulette: !showRoulette,
         clientId: localStorage.getItem("clientId"),
         domains: urls,
         appName,
         onboardingConfig,
         platformNeeded: selectedProfileType?.profileDetails?.id === "custom" ? selectedProfileType.platforms : [],
-        streamId: selectedProfileType?.profileDetails.streamId,
+        streamId: id && selectedProfileType?.profileDetails?.id === "custom"? app?.streamId : selectedProfileType?.profileDetails.streamId,
       }
 
       const dataForStorage = id ? { ...baseData, id } : baseData
@@ -202,7 +202,10 @@ export default function DashboardPage() {
   }
 
   useEffect(() => {
-    routeToDashboard()
+    const storedToken = localStorage.getItem("stytchToken")
+    if(storedToken){
+      routeToDashboard()
+    }
   }, [])
 
   useEffect(() => {
@@ -223,14 +226,13 @@ export default function DashboardPage() {
       setEnableOnboarding(parsedConfig.enableOnboarding || enableOnboarding)
       setQuestions(parsedConfig.questions || questions)
       setCurrentQuestionIndex(parsedConfig.currentQuestionIndex || currentQuestionIndex)
-      setShowRoulette(parsedConfig.showRoulette || true)
+      setShowRoulette(parsedConfig.showRoulette ?? true)
     }
   }, [id, app])
 
   useEffect(() => {
     if (id) {
       localStorage.setItem("editMode", 'true')
-      console.log("App", app)
       setCustomizationData({
         general: {
           theme: "light",
@@ -290,7 +292,7 @@ export default function DashboardPage() {
 
       setAppName(app?.appName || "<app_name_here>");
       setUrls(Array.isArray(app?.domains) ? app.domains : JSON.parse(app?.domains || "[]"));
-      setShowRoulette(app?.showRoulette || true);
+      setShowRoulette(!app?.showRoulette);
     }else{
       localStorage.removeItem("editMode")
     }

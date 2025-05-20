@@ -34,7 +34,7 @@ export default function DashboardPage() {
   const { app, setApp } = useAppStore();
 
  
-   const { hideDashboard } = useAuth()
+   const { hideDashboard, logout } = useAuth()
 
 
   const getClientApps = async () => {
@@ -85,11 +85,6 @@ export default function DashboardPage() {
 
           })
         );
-        // console.log("UPDATED APPS => ",updatedApps);
-        
-        // const stream_data=await selectProfileType("kjzl6kcym7w8y6hhihqpmq4ul15xjxpwgxgu3zgr02fce448rtqn1tmsyea3110")
-        // console.log("Stream Data=> ", stream_data)
-        // setClientApps(response.data.client.apps)
         setClientApps(updatedApps);
       } else {
         setError("Unexpected data format received from server")
@@ -97,8 +92,7 @@ export default function DashboardPage() {
     } catch (err) {
       setError("You are not authorize please login again")
       console.error("Error fetching client apps:", err)
-      localStorage.clear();
-      router.push("/")
+      logout()
     } finally {
       setIsLoading(false)
     }
