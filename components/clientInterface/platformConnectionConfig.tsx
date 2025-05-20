@@ -120,7 +120,13 @@ const PlatformConnectionConfig: React.FC<PlatformConnectionConfigProps> = ({
 
   // Check if we should use the custom logo
   const shouldUseCustomLogo = general?.icon?.light || general?.icon?.dark;
-
+  
+  if (!showRoulette) {
+    return <div className="text-sm text-gray-500 mb-4 text-center">
+      No platforms available for this app.
+    </div>
+  }
+  
   if (!hasPlatforms) {
     return <div className="text-sm text-gray-500 mb-4 text-center">
       No platforms available for this profile type.
@@ -132,7 +138,6 @@ const PlatformConnectionConfig: React.FC<PlatformConnectionConfigProps> = ({
   const isSmallInterface = satellitePlatforms && satellitePlatforms.length == 1;
 
   return (
-    <div className='relative overflow-hidden'>
       <div
         className={`${isMediumInterface ? 'w-[77%]' : 'w-full'} flex gap-2 justify-around  max-w-sm mx-auto rounded-xl overflow-hidden p-1.5`}
         style={{
@@ -264,16 +269,6 @@ const PlatformConnectionConfig: React.FC<PlatformConnectionConfigProps> = ({
         )}
 
       </div>
-      {!showRoulette && (
-        <div className="absolute inset-0 z-20 bg-gray-300 bg-opacity-80 flex flex-col items-center justify-center rounded-xl">
-          <Lock
-            className="mb-2 opacity-80"
-            size={50}
-          />
-          <p className="text-black font-semibold text-lg">View Locked</p>
-        </div>
-      )}
-    </div>
   );
 };
 

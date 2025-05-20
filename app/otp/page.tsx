@@ -138,6 +138,9 @@ export default function OTPPage() {
           <Button type="submit" onClick={handleSubmit} disabled={isLoading}>
             {isLoading ? "Verifying..." : "Verify OTP"}
           </Button>
+          {error && <p onClick={() => router.push("/auth")} className="text-sm text-blue-500 cursor-pointer">
+              Go back to <span className="text-blue-500 cursor-pointer">login</span>
+          </p>}
         </CardFooter>
       </Card>
     </div>

@@ -98,7 +98,7 @@ export const PlatformConnection: React.FC<PlatformConnectionProps> = ({
       : (
         <div className="flex items-center gap-2">
           <Select onValueChange={setSelectedCustomTag}>
-            <SelectTrigger className="w-[150px] h-8 text-sm">
+            <SelectTrigger className="w-[170px] h-8 text-sm">
               <SelectValue placeholder="Select a platform" />
             </SelectTrigger>
             <SelectContent>

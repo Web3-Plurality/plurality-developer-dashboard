@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { ChevronDown, ChevronUp, ArrowRight, Upload, X, Plus } from "lucide-react"
+import { ChevronDown, ChevronUp, ArrowRight, Upload, X, Plus, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -84,7 +84,7 @@ export default function WidgetCard({
   currentQuestionIndex,
   setCurrentQuestionIndex,
   showRoulette,
-  setShowRoulette
+  setShowRoulette,
 }) {
   const [uploadedFile, setUploadedFile] = useState({ light: null, dark: null })
   const fileInputRef = useRef({})
@@ -96,7 +96,7 @@ export default function WidgetCard({
   const [isLoading, setIsLoading] = useState(false)
   const [isReturningUser, setIsReturningUser] = useState(false)
   const [isWidget, setIsWidget] = useState<boolean>(false)
-  
+
   const { app, setApp } = useAppStore() // use for edit flow
   const searchParams = useSearchParams()
   const id = searchParams.get("id")
@@ -107,7 +107,7 @@ export default function WidgetCard({
       setIsWidget(true)
     }
   }, [])
-  
+
   const handleAddQuestion = (type: QuestionType) => {
     if (questions.length == 3) return
     const id = Date.now()
@@ -289,9 +289,9 @@ export default function WidgetCard({
             categories: q.categories.map((cat) =>
               cat.id === categoryId
                 ? {
-                  ...cat,
-                  tags: cat.tags.map((tag) => (tag.id === tagId ? { ...tag, text } : tag)),
-                }
+                    ...cat,
+                    tags: cat.tags.map((tag) => (tag.id === tagId ? { ...tag, text } : tag)),
+                  }
                 : cat,
             ),
           }
@@ -311,11 +311,11 @@ export default function WidgetCard({
             categories: q.categories.map((cat) =>
               cat.id === categoryId
                 ? {
-                  ...cat,
-                  tags: cat.tags.filter((tag) => tag.id !== tagId),
-                }
+                    ...cat,
+                    tags: cat.tags.filter((tag) => tag.id !== tagId),
+                  }
                 : cat,
-              ),
+            ),
           }
         }
         return q
@@ -335,15 +335,15 @@ export default function WidgetCard({
               filteredCategories.length > 0
                 ? filteredCategories
                 : [
-                  {
-                    id: Date.now(),
-                    name: "New Category",
-                    tags: [
-                      { id: Date.now() + 1, text: "Tag 1" },
-                      { id: Date.now() + 2, text: "Tag 2" },
-                    ],
-                  },
-                ],
+                    {
+                      id: Date.now(),
+                      name: "New Category",
+                      tags: [
+                        { id: Date.now() + 1, text: "Tag 1" },
+                        { id: Date.now() + 2, text: "Tag 2" },
+                      ],
+                    },
+                  ],
           }
         }
         return q
@@ -441,15 +441,15 @@ export default function WidgetCard({
   }
 
   const addUrl = () => {
-    const trimmedUrl = currentUrl.trim();
+    const trimmedUrl = currentUrl.trim()
     if (trimmedUrl && !urls.includes(trimmedUrl)) {
-      const urlPattern = /^(https?:\/\/)(www\.)?[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*(:\d+)?$/;
+      const urlPattern = /^(https?:\/\/)(www\.)?[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*(:\d+)?$/
 
       if (urlPattern.test(trimmedUrl)) {
-        setUrls([...urls, trimmedUrl]);
-        setCurrentUrl("");
+        setUrls([...urls, trimmedUrl])
+        setCurrentUrl("")
       } else {
-        alert("Please enter a valid URL (e.g., https://example.com)");
+        alert("Please enter a valid URL (e.g., https://example.com)")
       }
     }
   }
@@ -470,9 +470,9 @@ export default function WidgetCard({
     addUrl()
   }
 
-
   useEffect(() => {
     const getUniversalProfiles = async () => {
+      setIsLoading(true)
       const response = await axios.get(`${process.env.NEXT_PUBLIC_DASHBOARD_API}/crm/client-app/universal-profile`)
       const universalProfiles = response?.data?.data?.universalProfiles
       if (universalProfiles) {
@@ -518,6 +518,7 @@ export default function WidgetCard({
         if (updatedProfilesWithCustom.length > 0 && !savedConfig) {
           setSelectedProfileType(updatedProfilesWithCustom[0])
         }
+        setIsLoading(false)
       }
     }
     getUniversalProfiles()
@@ -741,7 +742,11 @@ export default function WidgetCard({
           </a>
         </span>
       ),
-      content: (
+      content: isLoading ? (
+        <div className="flex justify-center items-center py-12">
+          <Loader2 className="h-6 w-6 text-gray-400 animate-spin" />
+        </div>
+      ) : (
         <div className="space-y-5">
           <div>
             <h3 className="text-sm font-medium mb-3">Select or create profile</h3>
@@ -749,20 +754,19 @@ export default function WidgetCard({
               We offer some pre-built universal profiles. Use these to get access to rich user context and also reduce
               steps for your users
             </div>
-
+      
             <div className="flex flex-wrap gap-2 mb-6">
               {profileTypes.map((type) => {
-                const isCustom = type.profileDetails.id === "custom"
                 const isSelected = selectedProfileType?.profileDetails?.id === type.profileDetails?.id
-
+      
                 return (
                   <Button
                     key={type.profileDetails.id}
                     disabled={id ? disable || (!disable && type.profileDetails.id !== "custom") : false}
                     variant={isSelected ? "default" : "outline"}
                     className={`
-          ${isSelected ? "bg-teal-500 hover:bg-teal-600 text-white" : "bg-white text-gray-700 hover:bg-gray-50"} 
-        `}
+                      ${isSelected ? "bg-teal-500 hover:bg-teal-600 text-white" : "bg-white text-gray-700 hover:bg-gray-50"} 
+                    `}
                     onClick={() => setSelectedProfileType(type)}
                   >
                     {type.profileDetails.label}
@@ -771,7 +775,7 @@ export default function WidgetCard({
               })}
             </div>
           </div>
-
+      
           {selectedProfileType?.profileDetails?.id === "custom" && (
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-4 items-center">
@@ -783,11 +787,16 @@ export default function WidgetCard({
                     id="profileName"
                     placeholder="Enter Name"
                     value={profileName}
-                    onChange={(e) => setProfileName(e.target.value)}
+                    onChange={(e) => {
+                      const newValue = e.target.value
+                      if(newValue.length <= 25){
+                        setProfileName(newValue)
+                      }
+                    }}
                   />
                 </div>
               </div>
-
+      
               <div className="grid grid-cols-3 gap-4 items-center">
                 <label htmlFor="profileDescription" className="text-sm font-medium">
                   Description
@@ -798,8 +807,9 @@ export default function WidgetCard({
                     placeholder="Enter Description"
                     value={profileDescription}
                     onChange={(e) => {
-                      if (e.target.value.length <= 70) {
-                        setProfileDescription(e.target.value)
+                      const newValue = e.target.value
+                      if(newValue.length <= 60){
+                        setProfileDescription(newValue)
                       }
                     }}
                   />
@@ -808,7 +818,8 @@ export default function WidgetCard({
             </div>
           )}
         </div>
-      ),
+      )
+      
     },
 
     {
@@ -988,26 +999,34 @@ export default function WidgetCard({
       id: "platformConnection",
       title: "Platform Connections",
       description: "Supercharge your app with user data from relevant platforms",
-      content: (
+      content: isLoading ? (
+        <div className="flex justify-center items-center py-12">
+          <Loader2 className="h-6 w-6 text-gray-400 animate-spin" />
+        </div>
+      ) : (
         <>
           <div className="mb-5">
             <PlatformConnection
               setSelectedProfileType={setSelectedProfileType}
               selectedProfileType={selectedProfileType}
-            ></PlatformConnection>
+            />
           </div>
+      
           <div className="flex items-center justify-between bg-gray-100 p-3 rounded-md">
-            <span className="text-xs font-medium">I don’t want user data from platforms in my application</span>
+            <span className="text-xs font-medium">
+              I don’t want user data from platforms in my application
+            </span>
             <Switch checked={showRoulette} onCheckedChange={setShowRoulette} />
           </div>
-
+      
           {!showRoulette && (
             <p className="text-xs text-amber-600 mt-2">
-             Platforms view disabled
+              Platforms view disabled
             </p>
           )}
         </>
-      ),
+      )
+      
     },
     {
       id: "deploymentConfig",
@@ -1023,8 +1042,9 @@ export default function WidgetCard({
               placeholder="Enter your app name"
               value={appName}
               onChange={(e) => {
-                if (appName.length < 20) {
-                  setAppName(e.target.value)
+                const newValue = e.target.value
+                if (newValue.length <= 25) {
+                  setAppName(newValue)
                 }
               }}
             />
@@ -1086,14 +1106,15 @@ export default function WidgetCard({
     if (!appName || appName == "<app_name_here>") return true
 
     if (
-      selectedProfileType?.id == "custom" &&
+      selectedProfileType?.profileDetails?.id == "custom" &&
       (!profileName ||
         profileName == "<profile_name>" ||
         !profileDescription ||
         profileDescription == "Your custom profile description here" ||
         !selectedProfileType?.platforms?.length)
-    )
+    ) {
       return true
+    }
 
     if (enableOnboarding && questions.length == 0) return true
   }
@@ -1128,7 +1149,7 @@ export default function WidgetCard({
         },
       },
       authOptions: {
-        email: false,
+        email: true,
         gmail: true,
         metamask: true,
       },
@@ -1141,6 +1162,8 @@ export default function WidgetCard({
     setEnableOnboarding(false)
     setQuestions([])
     setCurrentQuestionIndex(0)
+    setIsReturningUser(false)
+    setIsWidget(false)
   }
 
   useEffect(() => {
@@ -1171,7 +1194,6 @@ export default function WidgetCard({
       }
     }
   }, [id])
-
 
   // Add a new function to check if any data has been modified from default values
   const hasUserEnteredData = () => {

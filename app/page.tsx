@@ -106,6 +106,7 @@ export default function DashboardPage() {
 
       // Clear saved config when setup is finished
       localStorage.removeItem("widgetConfig")
+      localStorage.removeItem("auth")
 
       const onboardingConfig = {
         customOnboarding: enableOnboarding,
@@ -232,9 +233,9 @@ export default function DashboardPage() {
           },
         },
         authOptions: {
-          email: app?.authentication.email || false,
-          gmail: app?.authentication.gmail || true,
-          metamask: app?.authentication.wallet || true,
+          email: app?.authentication.email ?? true,
+          gmail: app?.authentication.gmail ?? true,
+          metamask: app?.authentication.wallet ?? true,
         },
       });
 
@@ -285,11 +286,6 @@ export default function DashboardPage() {
       setShowRoulette(app?.showRoulette || true);
     }
   }, [id, app]);
-
-  const logout = () => {
-    localStorage.clear()
-    router.push("/")
-  }
 
   if (isLoading) {
     return (
