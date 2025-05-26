@@ -3,7 +3,7 @@ import React, { createContext, useState, useContext, type ReactNode } from "reac
 
 interface Project {
   clientAppId: string,
-  clientSecret: string
+  clientAppSecret: string
 }
 
 interface ProjectContextType {

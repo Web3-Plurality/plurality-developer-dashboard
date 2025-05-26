@@ -8,6 +8,7 @@ import { PlusCircle, Loader2 } from "lucide-react"
 import AppCard from "@/components/AppCard"
 import { useAppStore } from "../store/useAppStore"
 import { selectProfileType } from "@/lib/orbis-utils"
+import { useAuth } from "@/contexts/AuthContext"
 
 
 
@@ -19,6 +20,7 @@ interface ClientApp {
   id: string,
   clientSecret: string,
   streamId: string
+  appName: string,
 }
 
 export default function DashboardPage() {
@@ -30,6 +32,9 @@ export default function DashboardPage() {
   const [projectWebsite, setProjectWebsite] = useState("");
   // Access and update the store
   const { app, setApp } = useAppStore();
+
+ 
+   const { hideDashboard, logout } = useAuth()
 
 
   const getClientApps = async () => {
@@ -66,7 +71,7 @@ export default function DashboardPage() {
           const stream_data = await selectProfileType(streamId);
           
            // If the rows array is empty, we can set default values
-          const { profile_name = '', description = '' } = stream_data.rows[0] || {};
+          const { profile_name = '', description = '' } = stream_data?.rows[0] || {};
 
             return {
               ...app,  // Retain the existing app properties
@@ -80,12 +85,6 @@ export default function DashboardPage() {
 
           })
         );
-        // console.log("UPDATED APPS => ",updatedApps);
-        
-        // const stream_data=await selectProfileType("kjzl6kcym7w8y6hhihqpmq4ul15xjxpwgxgu3zgr02fce448rtqn1tmsyea3110")
-        // console.log("Stream Data=> ", stream_data)
-        // setClientApps(response.data.client.apps)
-
         setClientApps(updatedApps);
       } else {
         setError("Unexpected data format received from server")
@@ -93,8 +92,7 @@ export default function DashboardPage() {
     } catch (err) {
       setError("You are not authorize please login again")
       console.error("Error fetching client apps:", err)
-      localStorage.clear();
-      router.push("/")
+      logout()
     } finally {
       setIsLoading(false)
     }
@@ -102,14 +100,15 @@ export default function DashboardPage() {
 
   useEffect(() => {
     getClientApps()
-  }, []) //Fixed useEffect dependency issue
+    hideDashboard()
+    localStorage.removeItem("editMode")
+  }, [])
 
-
-  const logout = () => {
-    localStorage.clear();
-    router.push("/")
+  const onEdit = (app: ClientApp) => {
+    setApp(app)
+    router.push(`/?id=${app.id}`)
   }
-
+  
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-screen">
@@ -131,11 +130,8 @@ export default function DashboardPage() {
           <h1 className="text-3xl font-bold">Developer Dashboard</h1>
         </div>
         <div className="flex space-x-4">
-          <Button onClick={() => router.push("/clientapp")} className="rounded-full flex items-center">
+          <Button onClick={() => router.push("/")} className="rounded-full flex items-center">
             <PlusCircle className="mr-2 h-4 w-4" /> Add App
-          </Button>
-          <Button onClick={() => logout()} className="rounded-full flex items-center">
-            Logout
           </Button>
         </div>
       </div>
@@ -153,20 +149,10 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
-
+      
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {clientApps.map((app) => (
-          <AppCard key={app.id} app={app} onEdit={() => {
-            setApp({
-              logo: app?.logo,
-              profileName: app?.profileName,
-              profileDescription: app?.profileDescription,
-              domains: app?.domains,
-              clientAppId: app?.id,
-              streamId: app?.streamId              
-            })
-            router.push(`/clientapp?id=${app.id}`)
-          }} />
+          <AppCard key={app.id} app={app} onEdit={() => onEdit(app)}  />
         ))}
       </div>
     </div>
