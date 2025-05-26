@@ -72,7 +72,7 @@ const OnboardingQuestions = ({ questions, currentQuestionIndex, setCurrentQuesti
     setAnswers(questions.map((q) => {
       if (q.type === "CATEGORY_QUESTION") {
         // Flatten tags from all categories
-        const allTags = q.categories.flatMap(cat => 
+        const allTags = q.categories.flatMap(cat =>
           cat.tags?.map(tag => ({ ...tag, selected: false })) || []
         )
         return {
@@ -199,11 +199,10 @@ const OnboardingQuestions = ({ questions, currentQuestionIndex, setCurrentQuesti
                     <button
                       key={tag.id}
                       onClick={() => handleTagToggle(tag.id)}
-                      className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                        isSelected
-                          ? "bg-gray-900 text-white"
-                          : "bg-white text-gray-800 border border-gray-300 hover:bg-gray-100"
-                      }`}
+                      className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${isSelected
+                        ? "bg-gray-900 text-white"
+                        : "bg-white text-gray-800 border border-gray-300 hover:bg-gray-100"
+                        }`}
                     >
                       {tag.text}
                     </button>
@@ -230,13 +229,13 @@ const OnboardingQuestions = ({ questions, currentQuestionIndex, setCurrentQuesti
 
             <h2 className="text-2xl font-bold text-gray-800 mb-3">
               {questions[currentQuestionIndex]?.type === 'CATEGORY_QUESTION' ? (
-                  <>{questions[currentQuestionIndex]?.mainQuestion}</>
+                <>{questions[currentQuestionIndex]?.mainQuestion}</>
               ) : (
                 <>
-                 {questions[currentQuestionIndex]?.mainQuestion || `Question ${currentQuestionIndex + 1}`}
+                  {questions[currentQuestionIndex]?.mainQuestion || `Question ${currentQuestionIndex + 1}`}
                 </>
               )}
-             
+
             </h2>
 
             {questions[currentQuestionIndex]?.type !== 'CATEGORY_QUESTION' && <p className="text-gray-600 mb-6">
