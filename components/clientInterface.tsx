@@ -21,6 +21,9 @@ export default function ClientInterface({
   const { general, authOptions } = customizationData;
   const isDark = general.theme === "dark";
 
+
+  const progress = ((currentQuestionIndex + 1) / questions.length) * 100
+
   return (
     <div
       className={`w-[450px] h-[600px] rounded-[30px] overflow-auto shadow-lg border ${isDark
@@ -28,7 +31,8 @@ export default function ClientInterface({
         : "bg-[#F9F9F9] border-gray-100 text-gray-900"
         } flex flex-col`}
     >
-      <div className="mb-8 mt-8 flex flex-col items-center">
+      {expandedSection === 'userOnboarding' && <p className="text-black text-[25px] w-full px-8 py-3">Profile Setup</p>}
+      <div className={`${expandedSection === 'userOnboarding' ? '' : 'mb-8 mt-8'} flex flex-col items-center`}>
         {expandedSection === 'platformConnection' && <p className="text-[30px] font-semibold mb-2
         leading-[1.2]
         max-w-[80%] 
@@ -46,14 +50,31 @@ export default function ClientInterface({
             general.theme === 'dark' && general.icon.light ? (
               <img src={general.icon.dark} alt="Client Logo" className="h-full object-contain" />) : 'Client Logo'}
         </div>}
+            
+        
+        {expandedSection === 'userOnboarding' && (
+          <>
+          <div className="w-full">
+            <div className="h-1.5 w-full bg-gray-200 rounded-full overflow-hidden">
+              {questions.length > 0 && (
+                <div
+                  className="bg-gray-800 h-full transition-all duration-300"
+                  style={{ width: `${progress}%` }}
+                />
+              )}
+            </div>
+          </div>
+          </>
+        )}
+
       </div>
 
       {/* Content Section */}
       <div className={`flex-grow flex-col
             flex overflow-y-auto gap-4
-            ${expandedSection === 'userOnboarding' ? questions[currentQuestionIndex]?.type != 'CATEGORY_QUESTION' ? "justify-center" : "px-4": "justify-center"}
+            ${expandedSection === 'userOnboarding' ? questions[currentQuestionIndex]?.type != 'CATEGORY_QUESTION' ? "justify-center" : "px-4" : "justify-center"}
             ${expandedSection === 'profileConfig' ? 'mb-[5rem]' :
-            expandedSection === 'deploymentConfig' || expandedSection === 'userOnboarding' ? '' :
+          expandedSection === 'deploymentConfig' || expandedSection === 'userOnboarding' ? '' :
             'mb-12'}`}
       >
         {(expandedSection === 'customize' || !expandedSection) &&
