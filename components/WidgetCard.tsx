@@ -741,7 +741,7 @@ export default function WidgetCard({
       description: (
         <span>
           Unlock personalized experiences, gated access, cross-device storage & much more.
-          <a href="#" className="text-teal-500 hover:underline ml-1 underline">
+          <a href="https://docs.plurality.network/the-core-protocol/structure-of-a-smart-profile" className="text-teal-500 hover:underline ml-1 underline">
             Learn more
           </a>
         </span>
