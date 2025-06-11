@@ -93,6 +93,8 @@ export default function ClientInterface({
         {expandedSection === 'deploymentConfig' &&
           <DeploymentConfig
             appName={appName}
+            profileName={profileName}
+            selectedProfileType={selectedProfileType}
           />}
 
         {expandedSection === 'platformConnection' &&
