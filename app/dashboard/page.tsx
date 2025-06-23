@@ -71,7 +71,7 @@ export default function DashboardPage() {
           const stream_data = await selectProfileType(streamId);
           
            // If the rows array is empty, we can set default values
-          const { profile_name = '', description = '' } = stream_data?.rows[0] || {};
+          const { profile_name = '', description = '' } = stream_data?.profileTypeData || {}
 
             return {
               ...app,  // Retain the existing app properties

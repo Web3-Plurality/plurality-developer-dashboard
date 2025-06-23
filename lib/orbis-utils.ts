@@ -1,4 +1,5 @@
 import { OrbisDB } from "@useorbis/db-sdk";
+import axios from "axios";
 
 const orbisdb = new OrbisDB({
     ceramic: {
@@ -22,7 +23,7 @@ const orbisdb = new OrbisDB({
     }
 }
   
-  export async function selectProfileType(stream_id: string) {
+  export async function selectProfileType1(stream_id: string) {
     try {
         let selectStatement = await orbisdb.select().from(data.models.profile_type_model || '')
         .where({
@@ -44,3 +45,11 @@ const orbisdb = new OrbisDB({
       console.log("Error", error)
     }
   }
+
+
+  export async function selectProfileType(stream_id: string) {
+    const apiUrl = `${process.env.NEXT_PUBLIC_DASHBOARD_API}/orbis-map/profile-types/${stream_id}`
+    const result = await axios.get(apiUrl)
+    // console.log("Data asd", result, result.data.data)
+    return {profileTypeData: result.data.data}
+}

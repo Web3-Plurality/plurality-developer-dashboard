@@ -479,14 +479,14 @@ export default function WidgetCard({
               const data = await selectProfileType(profile.streamId)
 
               const profileDetails = {
-                profileName: data?.rows?.[0]?.profile_name,
-                profileDescription: data?.rows?.[0]?.description,
-                id: data?.rows?.[0]?.profile_name,
-                label: toTitleCase(data?.rows?.[0]?.profile_name),
+                profileName: data?.profileTypeData?.profileName,
+                profileDescription: data?.profileTypeData?.description,
+                id: data?.profileTypeData?.id,
+                label: toTitleCase(data?.profileTypeData?.profileName),
                 streamId: profile.streamId,
               }
-              const platforms = data?.rows?.[0]?.platforms
-                ? JSON.parse(data.rows[0].platforms)?.map((platformObj: any) => platformObj.platform)
+              const platforms = data?.profileTypeData?.platforms
+                ? JSON.parse(data.profileTypeData.platforms)?.map((platformObj: any) => platformObj.platform)
                 : []
               return { platforms, profileDetails }
             } catch (error) {
@@ -533,8 +533,8 @@ export default function WidgetCard({
 
   const getCustomAppPlatforms = async (appStreamId: string) => {
     const data = await selectProfileType(appStreamId)
-    const customPlatforms = data?.rows?.[0]?.platforms
-      ? JSON.parse(data.rows[0].platforms)?.map((platformObj: any) => platformObj.platform)
+    const customPlatforms = data?.profileTypeData?.platforms
+      ? JSON.parse(data.profileTypeData.platforms)?.map((platformObj: any) => platformObj.platform)
       : []
     setSelectedProfileType((prev) => ({
       ...prev,
@@ -765,7 +765,7 @@ export default function WidgetCard({
       
                 return (
                   <Button
-                    key={type.profileDetails.id}
+                    key={type.profileDetails?.id}
                     disabled={id ? disable || (!disable && type.profileDetails.id !== "custom") : false}
                     variant={isSelected ? "default" : "outline"}
                     className={`
@@ -773,7 +773,7 @@ export default function WidgetCard({
                     `}
                     onClick={() => setSelectedProfileType(type)}
                   >
-                    {type.profileDetails.label}
+                    {type.profileDetails?.label}
                   </Button>
                 )
               })}
