@@ -20,7 +20,7 @@ export default function DeploymentConfig({ appName, profileName, selectedProfile
         {/* Description */}
         <p className="text-sm text-gray-700 mb-4 text-center">
           You are allowing <span className="font-semibold">{appName}</span> to access private data from your{" "}
-          <span className="font-semibold">{profileName !== '<profile_name>' ? profileName : `${selectedProfileType?.profileDetails?.id} profile`}</span>:
+          <span className="font-semibold">{profileName !== '<profile_name>' ? profileName : `${selectedProfileType?.profileDetails?.profileName} profile`}</span>:
         </p>
 
         {/* Data Points List */}
