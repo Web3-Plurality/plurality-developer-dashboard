@@ -1,5 +1,5 @@
 import { ProjectProvider } from "@/contexts/ProjectContext"
-import { ThemeProvider } from "next-themes"
+// import { ThemeProvider } from "next-themes"
 import "./globals.css"
 import Navbar from "@/components/ui/navbar"
 import { Lexend } from 'next/font/google';
@@ -23,7 +23,7 @@ export default function RootLayout({
         <link rel="icon" href="favicon.png" type="image/x-icon" />
       </head>
       <body>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        {/* <ThemeProvider attribute="class" defaultTheme="system" enableSystem> */}
           <AuthProvider>
             <Navbar />
             <ProjectProvider>
@@ -38,7 +38,7 @@ export default function RootLayout({
               </Suspense>
             </ProjectProvider>
           </AuthProvider>
-        </ThemeProvider>
+        {/* </ThemeProvider> */}
       </body>
     </html>
   )

@@ -3,14 +3,13 @@
 import { Button } from "@/components/ui/button"
 
 interface ConfirmationDialogProps {
-  appName?: string
-  profileName?: string
+  appName: string
+  profileName: string
+  selectedProfileType: any
 }
 
-export default function DeploymentConfig({
-  appName = "TheApp",
-  profileName = "XSmartProfile",
-}: ConfirmationDialogProps) {
+export default function DeploymentConfig({ appName, profileName, selectedProfileType }: ConfirmationDialogProps) {
+  console.log(selectedProfileType, 'sele')
   return (
     <div className="max-w-sm mx-auto rounded-xl overflow-hidden">
       <div className="p-6 flex flex-col items-center">
@@ -21,7 +20,7 @@ export default function DeploymentConfig({
         {/* Description */}
         <p className="text-sm text-gray-700 mb-4 text-center">
           You are allowing <span className="font-semibold">{appName}</span> to access private data from your{" "}
-          <span className="font-semibold">{profileName}</span>:
+          <span className="font-semibold">{profileName !== '<profile_name>' ? profileName : `${selectedProfileType?.profileDetails?.profileName} profile`}</span>:
         </p>
 
         {/* Data Points List */}
